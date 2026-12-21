@@ -21,10 +21,10 @@ export default {
 };
 
 export class Watch extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.env = { NTFY_TOPIC: env.NTFY_TOPIC, NTFY_TOKEN: env.NTFY_TOKEN, DB: store(ctx.storage) }; }
+  constructor(ctx, env) { super(ctx, env); this.env = { NTFY_TOPIC: env.NTFY_TOPIC, NTFY_TOKEN: env.NTFY_TOKEN, WAIT: env.WAIT, DB: store(ctx.storage) }; }
   async look(T) {
-    if (this.busy) return; // the last look is still running
-    this.busy = true; try { await tick(this.env, T); } finally { this.busy = false; }
+    if (this.busy && T - this.busy < 5 * MIN) return; // the last look is still running
+    this.busy = T; try { await tick(this.env, T); } finally { this.busy = 0; }
   }
   async fetch(req) {
     const path = new URL(req.url).pathname, db = this.env.DB;
@@ -123,19 +123,28 @@ const FEEDS = {
 
 /* ---------- Sending ---------- */
 const push = (work, T, priority, tag, title, body) => work.push(["INSERT INTO outbox (at, priority, tag, title, body) VALUES (?,?,?,?,?)", T, priority, tag, title, body]);
+// ntfy counts requests per internet address, and Cloudflare's addresses are shared with strangers. So "too busy" answers
+// are normal: try with the token, then without, then again a few times before leaving it for the next minute.
 async function send(env, T) {
-  const results = env.DB.run("SELECT * FROM outbox WHERE sent = 0 ORDER BY priority DESC, id LIMIT 6");
-  if (!results.length || !env.NTFY_TOPIC) return;
-  for (const a of results) {
-    const late = Math.round((T - a.at) / MIN);
-    const body = JSON.stringify({ topic: env.NTFY_TOPIC.trim(), title: late >= 5 ? `[${late} min late] ${a.title}` : a.title, message: a.body, priority: a.priority, tags: [a.tag], click: PAGE });
-    const post = token => fetch("https://ntfy.sh/", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) }, body }).catch(e => ({ ok: false, status: e.message }));
-    let r = await post(env.NTFY_TOKEN?.trim()), note = "ok";
-    if (env.NTFY_TOKEN && (r.status === 401 || r.status === 403)) { const again = await post(); if (again.ok) { r = again; note = "token"; } } // a bad token must not stop an alert
-    if (!r.ok) { note = `${hm(T)}: ntfy answered ${r.status}`; console.log("Alert not sent.", note); }
-    env.DB.run("INSERT OR REPLACE INTO state (key, value) VALUES ('ntfy', ?)", note);
-    if (!r.ok) return; // stays in the queue and is tried again next minute
-    env.DB.run("UPDATE outbox SET sent = ? WHERE id = ?", T, a.id);
+  const db = env.DB, topic = env.NTFY_TOPIC?.trim(), token = env.NTFY_TOKEN?.trim(), get = k => db.run("SELECT value FROM state WHERE key = ?", k)[0]?.value, set = (k, v) => db.run("INSERT OR REPLACE INTO state (key, value) VALUES (?, ?)", k, v);
+  const queue = db.run("SELECT * FROM outbox WHERE sent = 0 ORDER BY priority DESC, id LIMIT 6");
+  if (!queue.length || !topic) return;
+  let tries = 0, why = "", refused = token && get("refused") === token.slice(-6); // a refused token is not used again until it is changed
+  for (const a of queue) {
+    const late = Math.round((T - a.at) / MIN), body = JSON.stringify({ topic, title: late >= 5 ? `[${late} min late] ${a.title}` : a.title, message: a.body, priority: a.priority, tags: [a.tag], click: PAGE });
+    const post = async auth => {
+      tries++; const r = await fetch("https://ntfy.sh/", { method: "POST", signal: AbortSignal.timeout(8000), headers: { "Content-Type": "application/json", ...(auth && { Authorization: `Bearer ${token}` }) }, body }).catch(e => ({ ok: false, status: 0, text: async () => e.message }));
+      if (r.ok) return true;
+      let t = await r.text().catch(() => ""); try { const q = JSON.parse(t); t = `${q.code} ${q.error}`; } catch {}
+      why = `${r.status} ${auth ? "with" : "without"} the token (${t.slice(0, 90)})`; console.log("Alert not sent:", why);
+      if (auth && (r.status === 401 || r.status === 403)) { refused = true; set("refused", token.slice(-6)); }
+      return false;
+    };
+    let ok = false;
+    while (!ok && tries < 12) { ok = (token && !refused && await post(true)) || await post(false); if (!ok && tries < 12) await new Promise(r => setTimeout(r, env.WAIT ?? 7000)); }
+    set("ntfy", ok ? "ok" : `${hm(T)}: ntfy answered ${why}`);
+    if (!ok) return; // stays in the queue and is tried again next minute
+    db.run("UPDATE outbox SET sent = ? WHERE id = ?", Date.now(), a.id);
   }
 }
 
@@ -144,7 +153,8 @@ const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 async function status(env) {
   const db = env.DB, st = load(db), T = Date.now(), ntfy = db.run("SELECT value FROM state WHERE key = 'ntfy'")[0]?.value, results = db.run("SELECT * FROM flags ORDER BY at DESC LIMIT 25"), ago = st.last ? Math.round((T - st.last) / MIN) : null, bad = [];
   if (ago == null) bad.push("It hasn't looked at the grid yet. Give it two minutes."); else if (ago > 5) bad.push(`It last looked ${ago} minutes ago. It should look every minute.`);
-  if (!env.NTFY_TOPIC) bad.push("NTFY_TOPIC is missing, so it can't reach your phone."); if (!env.NTFY_TOKEN) bad.push("NTFY_TOKEN is missing. Alerts may be refused without it."); if (ntfy === "token") bad.push("Alerts are getting through, but ntfy refuses the token. Make a new one and replace NTFY_TOKEN."); else if (ntfy && ntfy !== "ok") bad.push(`The last alert didn't send. ${ntfy}.`);
+  if (!env.NTFY_TOPIC) bad.push("NTFY_TOPIC is missing, so it can't reach your phone."); if (!env.NTFY_TOKEN) bad.push("NTFY_TOKEN is missing. Alerts may be refused without it."); if (env.NTFY_TOKEN && db.run("SELECT value FROM state WHERE key = 'refused'")[0]?.value === env.NTFY_TOKEN.trim().slice(-6)) bad.push("ntfy refuses the token, so alerts go without it and may be delayed. Make a new one and replace NTFY_TOKEN.");
+  if (ntfy && ntfy !== "ok") bad.push(`The last alert didn't send. ${ntfy}.`);
   if (env.NTFY_TOPIC && !/^[\w-]{1,64}$/.test(env.NTFY_TOPIC.trim())) bad.push("NTFY_TOPIC isn't a valid channel name. It should be the name alone, with no web address or spaces.");
   const waiting = db.run("SELECT COUNT(*) AS n FROM outbox WHERE sent = 0")[0].n, lastSent = db.run("SELECT MAX(sent) AS t FROM outbox")[0].t;
   for (const [k, b] of Object.entries(st.bad || {})) bad.push(`It can't read ${LABEL[k]} (since ${hm(b.since)}).`);
