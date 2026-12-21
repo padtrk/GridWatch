@@ -122,22 +122,24 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 
 /* The control room */
 .room{background:#0b0d0e;border-bottom:4px solid var(--brass)}
-.stage{aspect-ratio:520/840;max-width:1256px;margin:0 auto;overflow:hidden}
+.stage{aspect-ratio:520/950;max-width:1256px;margin:0 auto;overflow:hidden}
 .stage>svg{width:100%;height:100%}
 .glass{fill:#4a4d4a}.sgt{fill:#d8d5cb}
-.win rect{fill:#3b4245;stroke:#0b0c0d;stroke-width:2}.win text{fill:#dcd8cc}.win.lvn text{fill:#8d948f}
-.win:hover rect{stroke:var(--brass-lt)}.win:focus-visible{outline:none}.win:focus-visible rect{stroke:#fff;stroke-width:3.5}
-.win.lv1 rect{fill:#ffb42e;filter:drop-shadow(0 0 9px #ffb42e)}.win.lv1 text{fill:#1a1204}
-.win.lv2 rect{fill:#dd2f17;filter:drop-shadow(0 0 11px #ff4a2e)}.win.lv2 text{fill:#fff}
+.mod .face{fill:#f4ecd6}.mod .flag{fill:#15181a;stroke:#6f5020;stroke-width:1.6}.mod .flagt{fill:#e9e4d6}.mod .halo{fill:none}
+.mod .lamp{fill:#3b2a24}.mod.lv0 .lamp{fill:#2f6b45}.mod.lvn .face{fill:#c9c2ae}.mod.lvn .tab{opacity:.72}.mod.lvn .flagt{fill:#8d948f}
+.mod.lv1 .lamp{fill:#ffb42e;filter:drop-shadow(0 0 8px #ffb42e) drop-shadow(0 0 16px #ffb42e)}.mod.lv1 .halo{fill:#ffb42e;opacity:.6;filter:blur(7px)}.mod.lv1 .face{fill:#ffe2a4}.mod.lv1 .flag{fill:#ffb42e}.mod.lv1 .flagt{fill:#1a1204}
+.mod.lv2 .lamp{fill:#ff3a20;filter:drop-shadow(0 0 8px #ff3a20) drop-shadow(0 0 18px #ff3a20)}.mod.lv2 .halo{fill:#ff3a20;opacity:.75;filter:blur(7px)}.mod.lv2 .face{fill:#ffc9ba}.mod.lv2 .flag{fill:#d2260f}.mod.lv2 .flagt{fill:#fff}
+.mod:hover .tab,.ctl:hover .hit{stroke:#fff}.ctl{cursor:pointer}.mod:focus-visible,.ctl:focus-visible{outline:none}.mod:focus-visible .hit,.ctl:focus-visible .hit{stroke:#fff;stroke-width:3}
+.lever{transition:transform .25s;transform-origin:395px 812px}.ctl[aria-pressed=true] .lever{transform:scaleY(-1)}.ctl[aria-pressed=true] .lever circle{fill:#2f8a54}.ctl:active .push{transform:translateY(1.5px)}
 #scene .warm,#scene .amb,#scene .red,#scene .dark{opacity:0;transition:opacity .9s;pointer-events:none}
-#scene .p0,#scene .p1,#scene .p2{display:none}
-#scene[data-state="0"] .p0,#scene[data-state="1"] .p1,#scene[data-state="2"] .p2,#scene[data-state="x"] .p1{display:inline}
 #scene[data-state="0"] .warm{opacity:1}
 #scene[data-state="1"] .amb{opacity:1}#scene[data-state="1"] .dark{opacity:.22}#scene[data-state="1"] .ceil{filter:brightness(.72)}
 #scene[data-state="2"] .dark{opacity:.36}#scene[data-state="2"] .red{opacity:1;animation:alarm 2.6s ease-in-out infinite}
 #scene[data-state="x"] .dark{opacity:.66}#scene[data-state="x"] .ceil,#scene[data-state="2"] .ceil{filter:brightness(.32)}
 #scene .ceil{transition:filter .9s}#scene .cone{opacity:.16}#scene[data-state="x"] .cone,#scene[data-state="2"] .cone{opacity:.34}
-#scene[data-state="2"] .onhook,#scene[data-state="1"] .steam,#scene[data-state="2"] .steam,#scene[data-state="x"] .steam{display:none}
+#scene:not([data-state="0"]) .steam{display:none}#scene .ring{opacity:0}
+#scene[data-state="2"] .ring{animation:ring 1.6s steps(1) infinite}#scene[data-state="2"] .hook{animation:shake 1.6s linear infinite;transform-origin:817px 884px}
+@keyframes ring{0%,55%{opacity:1}56%,100%{opacity:0}}@keyframes shake{0%,56%,100%{transform:none}6%,18%,30%,42%{transform:translateY(-4px) rotate(-3deg)}12%,24%,36%,48%{transform:translateY(-3px) rotate(3deg)}}
 #scene[data-state="0"] .glass{fill:#fff1c9}#scene[data-state="0"] .sgt,#scene[data-state="1"] .sgt{fill:#1a1204}
 #scene[data-state="1"] .glass{fill:#ffb42e;filter:drop-shadow(0 0 14px #ffb42e)}
 #scene[data-state="2"] .glass{fill:#dd2f17;filter:drop-shadow(0 0 18px #ff4a2e)}#scene[data-state="2"] .sgt{fill:#fff}
@@ -173,13 +175,13 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 .ghost{background:none;color:var(--text);border:1px solid #6b7278;border-radius:4px}
 
 @media(min-width:720px){
-  .stage{aspect-ratio:860/840}.strip{grid-template-columns:1fr auto;align-items:center}.strip .btns{grid-row:1/3;grid-column:2}
+  .stage{aspect-ratio:860/950}
   .board{grid-template-columns:repeat(2,minmax(0,1fr))}
   .slab{padding:32px 28px 30px}
   .desk{grid-template-columns:auto 1fr auto}.desk .btns{grid-column:auto}.say{min-height:0}
 }
 @media(min-width:1000px){
-  .stage{aspect-ratio:1200/840}main{grid-template-columns:repeat(12,1fr);gap:16px;padding-top:22px}
+  .stage{aspect-ratio:1200/950}main{grid-template-columns:repeat(12,1fr);gap:16px;padding-top:22px}
   .work,.alerts{grid-column:1/-1}.board{grid-template-columns:repeat(4,minmax(0,1fr))}.freq,.log{grid-column:span 7}.cabl,.mix{grid-column:span 5}
 }
 @media(prefers-reduced-motion:reduce){.flow{animation:none}.slot i,#scene,#scene *{transition:none!important;animation:none!important}}
@@ -191,7 +193,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 <div class="strip">
   <p class="src" id="src" data-mode="saved"><span class="pip"></span><span id="srcText"></span></p>
   <p id="why" aria-live="polite"></p>
-  <div class="btns"><button class="key" id="bell" type="button" aria-pressed="false">Turn sound on</button><button class="ghost" id="play" type="button">Replay 23 June 2026</button></div>
+  <p class="src">Unofficial. Built on public data from NESO, Elexon and Sheffield Solar.</p>
 </div>
 
 <main>
@@ -202,7 +204,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 
   <section class="slab work" aria-labelledby="d">
     <h2 id="d">Eight live checks</h2>
-    <p class="lede">These are the windows on the control room wall. Each lights when its trigger is met. The triggers are Grid Watch's own, not an official rating.</p>
+    <p class="lede">These are the eight dials on the desk. Each lamp lights when its trigger is met. The triggers are Grid Watch's own, not an official rating.</p>
     <ol class="board" id="board"></ol>
   </section>
 
@@ -287,10 +289,15 @@ const polar = (cx, cy, r, a) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * 
 const arc = (cx, cy, r, a, b) => `M${polar(cx, cy, r, a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${polar(cx, cy, r, b)}`;
 const screw = (x, y, r, a) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d8b368" stroke="#4b3512"/><path d="M${polar(x, y, r - 1, a)}L${polar(x, y, r - 1, a + 180)}" stroke="#4b3512" stroke-width="1.6"/>`;
 
-/* ---------- The control room ----------
-   One drawing, 1200 by 840. Phones see the middle 520; wide screens see all of it.
-   The room's state (0 calm, 1 worth a look, 2 check now, x no signal) sets the lights and the engineer. */
-const WIN = [["freq", "Frequency"], ["emergency", "Emergency"], ["spare", "Spare supply"], ["lost", "Losses"], ["stop", "Sudden stops"], ["notices", "Notices"], ["demand", "Demand"], ["sent", "Instructions"]];
+/* ---------- The control room, from the engineer's chair ----------
+   After Control Room A at Battersea Power Station: grey marble, a gold glazed ceiling and a curved desk of dials.
+   One drawing, 1200 by 950. Phones see the middle 520; wide screens see all of it.
+   The room's state (0 calm, 1 worth a look, 2 check now, x no signal) sets the lights, the lamps and the telephone. */
+// The eight checks as instruments. "zones" are the trigger bands: 1 amber, 2 red. No zones means a flag, not a needle.
+const DIALS = [
+  ["freq", "Frequency", 49.4, 50.6, [[49.4, 49.7, 2], [50.3, 50.6, 2]]], ["emergency", "Emergency"], ["spare", "Spare supply", 0, 30, [[0, 5, 2], [5, 6, 1]]], ["lost", "Losses", 0, 3, [[.5, 1, 1], [1, 3, 2]]],
+  ["stop", "Sudden stops"], ["notices", "Notices"], ["demand", "Demand", -4, 4, [[-4, -2, 1], [2, 4, 1]]], ["sent", "Instructions", 0, 2, [[0, .3, 1]]]];
+const SW = 230, swing = (lo, hi, v) => -SW / 2 + (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * SW;
 const K = "#0b0c0d"; // the ink line round everything
 
 function heroSvg(x, y, size) {
@@ -311,9 +318,9 @@ function buildScene() {
   let g = "";
 
   // Wall: grey ribbon marble in slabs
-  g += `<rect y="60" width="1200" height="780" fill="url(#wall)"/>`;
-  for (let i = 0; i < 46; i++) { const x = rnd() * 1250 - 80, y = 80 + rnd() * 690, k = () => (rnd() * 44 - 22).toFixed(0); g += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q50 ${k()} 110 ${k()}t120 ${k()}t90 ${k()}" fill="none" stroke="#c3ccca" stroke-width="${(.6 + rnd() * 2.6).toFixed(1)}" opacity="${(.05 + rnd() * .12).toFixed(2)}"/>`; }
-  for (const y of [250, 440, 630]) g += L(`M0 ${y}H1200`, 1.2, "#1b2023");
+  g += `<rect y="60" width="1200" height="600" fill="url(#wall)"/>`;
+  for (let i = 0; i < 46; i++) { const x = rnd() * 1250 - 80, y = 80 + rnd() * 430, k = () => (rnd() * 44 - 22).toFixed(0); g += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q50 ${k()} 110 ${k()}t120 ${k()}t90 ${k()}" fill="none" stroke="#c3ccca" stroke-width="${(.6 + rnd() * 2.6).toFixed(1)}" opacity="${(.05 + rnd() * .12).toFixed(2)}"/>`; }
+  for (const y of [230, 380]) g += L(`M0 ${y}H1200`, 1.2, "#1b2023");
 
   // Ceiling: gold glazed coffers running back into the room
   const X = (x, y) => (600 + (x - 600) * (1 + (62 - y) / 62 * .42)).toFixed(0);
@@ -322,14 +329,14 @@ function buildScene() {
   g += `</g><rect y="60" width="1200" height="9" fill="${K}"/><rect y="69" width="1200" height="4" fill="url(#bz)"/>`;
 
   // Black fluted pilasters with stepped brass capitals
-  for (const x of [14, 326, 874, 1186]) { g += R(x - 13, 73, 26, 712, "#15181b"); for (const d of [-7, 0, 7]) g += L(`M${x + d} 100V780`, 1.6, "#33393d"); [[19, 73], [16, 81], [13, 89]].forEach(([w, y]) => g += R(x - w, y, w * 2, 9, "url(#bz)", 1, 1.6)); }
+  for (const x of [14, 326, 874, 1186]) { g += R(x - 13, 73, 26, 560, "#15181b"); for (const d of [-7, 0, 7]) g += L(`M${x + d} 100V630`, 1.6, "#33393d"); [[19, 73], [16, 81], [13, 89]].forEach(([w, y]) => g += R(x - w, y, w * 2, 9, "url(#bz)", 1, 1.6)); }
 
   // ----- Left wing: the night outside
-  const W = "M54 700V190H72V160H98V134H254V160H280V190H298V700Z";
+  const W = "M54 486V190H72V160H98V134H254V160H280V190H298V486Z";
   g += `<clipPath id="pane"><path d="${W}"/></clipPath><g clip-path="url(#pane)"><rect x="50" y="130" width="252" height="575" fill="url(#sky)"/><g id="stars" fill="#fff6da">`;
-  for (let i = 0; i < 46; i++) g += `<circle cx="${(56 + rnd() * 240).toFixed(0)}" cy="${(138 + rnd() * 300).toFixed(0)}" r="${(.6 + rnd() * 1.3).toFixed(1)}"/>`;
+  for (let i = 0; i < 46; i++) g += `<circle cx="${(56 + rnd() * 240).toFixed(0)}" cy="${(138 + rnd() * 200).toFixed(0)}" r="${(.6 + rnd() * 1.3).toFixed(1)}"/>`;
   g += `<path d="M248 214a24 24 0 1 0 14 42a30 30 0 0 1-14-42z"/></g>`;
-  g += `<path d="M50 560q60-34 130-12t130-16V710H50z" fill="#18242c"/>`;
+  g += `<g transform="translate(0 -205)"><path d="M50 560q60-34 130-12t130-16V710H50z" fill="#18242c"/>`;
   g += `<g stroke="${K}" stroke-width="1.6">` + [[82, 16], [110, 16], [138, 16]].map(([x, w]) => `<path d="M${x} 548L${x + 2.5} 432h${w - 5}L${x + w} 548z" fill="#59483c"/><path d="M${x + 1.6} 446h${w - 3}" stroke="#a08a6c" stroke-width="3"/><path d="M${x + 8} 428c-10-16 8-22-2-40c14 4 10 22 8 26c14 2 10 12-2 14z" fill="#8d979b" opacity=".55" stroke="none"/>`).join("") + `<path d="M70 594V540h96v54z" fill="#4a3a30"/><path d="M80 550h9v26h-9zM98 550h9v26h-9zM116 550h9v26h-9zM134 550h9v26h-9zM152 550h9v26h-9z" fill="#ffcf6b" stroke="none"/></g>`;
   g += `<path d="M50 588q90-20 260 6V710H50z" fill="#0f181d"/>`;
   const py = (x, y, h) => { const w = h * .3; return `<path d="M${x - w / 2} ${y}L${x - w * .1} ${y - h}h${w * .2}L${x + w / 2} ${y}M${x - w * .36} ${y - h * .3}L${x + w * .22} ${y - h * .6}M${x + w * .36} ${y - h * .3}L${x - w * .22} ${y - h * .6}M${x - w * .6} ${y - h * .62}h${w * 1.2}M${x - w * .48} ${y - h * .8}h${w * .96}M${x - w * .42} ${y - h * .3}h${w * .84}" fill="none" stroke="#c9d2d2" stroke-width="${(h / 62).toFixed(1)}"/>`; };
@@ -339,67 +346,83 @@ function buildScene() {
   for (const side of [-1, 1]) for (const lvl of [0, 1]) { const a = arm(P[2], side, lvl); g += `<path d="M${a}Q${a[0] + 34} ${a[1] + 14} 312 ${a[1] - 34}" fill="none" stroke="#c9d2d2" stroke-width="1.5"/>`; }
   g += P.map(p => py(...p)).join("") + `<g id="town">`;
   for (let i = 0; i < 26; i++) g += `<rect x="${(58 + rnd() * 150).toFixed(0)}" y="${(612 + rnd() * 76).toFixed(0)}" width="3.4" height="3.4" fill="#ffd37a" opacity="${(.45 + rnd() * .55).toFixed(2)}"/>`;
-  g += `</g></g>`;
-  for (const x of [115, 176, 237]) g += L(`M${x} 134V700`, 4, "#0f1214"); for (const y of [204, 274, 344, 414, 484, 554, 624]) g += L(`M54 ${y}H298`, 3.4, "#0f1214");
-  g += L(W, 11, "#0f1214") + L("M60 694V196H78V166H104V140H248V166H274V196H292V694", 1.8, "#c4964a") + R(44, 700, 264, 15, "#191d20", 1);
+  g += `</g></g></g>`;
+  for (const x of [115, 176, 237]) g += L(`M${x} 134V486`, 4, "#0f1214"); for (const y of [204, 274, 344, 414]) g += L(`M54 ${y}H298`, 3.4, "#0f1214");
+  g += L(W, 11, "#0f1214") + L("M60 480V196H78V166H104V140H248V166H274V196H292V480", 1.8, "#c4964a") + R(44, 486, 264, 13, "#191d20", 1);
 
   // ----- Right wing: switchboard, clock, and what's feeding the grid
-  g += R(902, 122, 256, 500, "#171b1e", 3) + `<rect x="909" y="129" width="242" height="486" rx="2" fill="none" stroke="#c4964a" stroke-width="2"/>`;
-  g += `<circle cx="1030" cy="204" r="57" fill="url(#bz)" stroke="${K}" stroke-width="2.5"/><circle cx="1030" cy="204" r="49" fill="#f4ecd6" stroke="${K}" stroke-width="2"/>`;
-  for (let i = 0; i < 12; i++) g += L(`M${polar(1030, 204, 45, i * 30)}L${polar(1030, 204, i % 3 ? 39 : 34, i * 30)}`, i % 3 ? 1.8 : 3.4, "#1c1a16");
-  g += `<path id="ckh" d="M1027.5 210L1029 176h2l1.5 34z" fill="#1c1a16"/><path id="ckm" d="M1028.2 213L1029.2 164h1.6l1 49z" fill="#1c1a16"/><circle cx="1030" cy="204" r="4" fill="#1c1a16"/><text x="1030" y="289" text-anchor="middle" font-size="19" fill="#ecd091">What's feeding the grid</text>`;
-  ["Gas", "Wind", "Nuclear", "Biomass", "Solar", "Imports"].forEach((n, i) => { const x = 950 + i % 3 * 80, y = 334 + (i / 3 | 0) * 112; g += `<circle cx="${x}" cy="${y}" r="33" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="27" fill="#f4ecd6" stroke="${K}" stroke-width="1.6"/><path d="${arc(x, y, 21, -115, 115)}" fill="none" stroke="#1c1a16" stroke-width="1.6"/>`; for (let k = 0; k <= 5; k++) g += L(`M${polar(x, y, 21, -115 + k * 46)}L${polar(x, y, 16, -115 + k * 46)}`, 1.6, "#1c1a16"); g += `<path class="needle" id="sd${i}" style="transform-origin:${x}px ${y}px;transform:rotate(-115deg)" d="M${x - 1.6} ${y + 6}L${x - .6} ${y - 20}h1.2L${x + 1.6} ${y + 6}z" fill="#b52a18"/><circle cx="${x}" cy="${y}" r="3.4" fill="#1c1a16"/><text x="${x}" y="${y + 50}" text-anchor="middle" font-size="16.5" fill="#d8d5cb">${n}</text><text x="${x}" y="${y + 68}" text-anchor="middle" font-size="17" fill="#ecd091" id="sv${i}"></text>`; });
-  for (let i = 0; i < 5; i++) { const x = 942 + i * 44; g += R(x - 11, 556, 22, 44, "#2a3034", 2, 1.6) + L(`M${x} 592L${x + (i % 2 ? 4 : -4)} 562`, 5, "#c4964a") + `<circle cx="${x + (i % 2 ? 4 : -4)}" cy="560" r="6.5" fill="#101214" stroke="#c4964a" stroke-width="1.6"/>`; }
+  g += R(902, 118, 256, 372, "#171b1e", 3) + `<rect x="909" y="125" width="242" height="358" rx="2" fill="none" stroke="#c4964a" stroke-width="2"/>`;
+  g += `<circle cx="1030" cy="184" r="51" fill="url(#bz)" stroke="${K}" stroke-width="2.5"/><circle cx="1030" cy="184" r="44" fill="#f4ecd6" stroke="${K}" stroke-width="2"/>`;
+  for (let i = 0; i < 12; i++) g += L(`M${polar(1030, 184, 40, i * 30)}L${polar(1030, 184, i % 3 ? 35 : 30, i * 30)}`, i % 3 ? 1.8 : 3.4, "#1c1a16");
+  g += `<path id="ckh" d="M1027.5 190L1029 159h2l1.5 31z" fill="#1c1a16"/><path id="ckm" d="M1028.2 193L1029.2 148h1.6l1 45z" fill="#1c1a16"/><circle cx="1030" cy="184" r="4" fill="#1c1a16"/><text x="1030" y="258" text-anchor="middle" font-size="19" fill="#ecd091">What's feeding the grid</text>`;
+  ["Gas", "Wind", "Nuclear", "Biomass", "Solar", "Imports"].forEach((n, i) => { const x = 950 + i % 3 * 80, y = 302 + (i / 3 | 0) * 104; g += `<circle cx="${x}" cy="${y}" r="33" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="27" fill="#f4ecd6" stroke="${K}" stroke-width="1.6"/><path d="${arc(x, y, 21, -115, 115)}" fill="none" stroke="#1c1a16" stroke-width="1.6"/>`; for (let k = 0; k <= 5; k++) g += L(`M${polar(x, y, 21, -115 + k * 46)}L${polar(x, y, 16, -115 + k * 46)}`, 1.6, "#1c1a16"); g += `<path class="needle" id="sd${i}" style="transform-origin:${x}px ${y}px;transform:rotate(-115deg)" d="M${x - 1.6} ${y + 6}L${x - .6} ${y - 20}h1.2L${x + 1.6} ${y + 6}z" fill="#b52a18"/><circle cx="${x}" cy="${y}" r="3.4" fill="#1c1a16"/><text x="${x}" y="${y + 50}" text-anchor="middle" font-size="16.5" fill="#d8d5cb">${n}</text><text x="${x}" y="${y + 68}" text-anchor="middle" font-size="17" fill="#ecd091" id="sv${i}"></text>`; });
 
-  // Light on the walls, under everything that must stay readable
-  g += `<rect class="warm" width="1200" height="840" fill="url(#warm)"/><rect class="dark" width="1200" height="840" fill="#05070a"/><rect class="amb" width="1200" height="840" fill="url(#amb)"/><rect class="red" width="1200" height="840" fill="url(#red)"/>`;
+  // ----- The desk: a steel console curving round us, and walnut under our hands
+  g += F("M-20 612L318 514L292 846L-20 930Z", "url(#con1)", 2.5) + F("M1220 612L882 514L908 846L1220 930Z", "url(#con1)", 2.5) + F("M318 514H882L908 846H292Z", "url(#con0)", 2.5);
+  g += L("M-20 606L318 508H882L1220 606", 5, "#c4964a") + L("M-20 602L318 504H882L1220 602", 1.6, "#f0d798");
+  for (const [a, b] of [[472, 467], [600, 600], [728, 733]]) g += L(`M${a} 520L${b} 776`, 1.6, "#161c1c") + L(`M${a + 1.6} 520L${b + 1.6} 776`, 1, "#6d7c78");
+  g += L("M306 650H894", 1.6, "#161c1c") + L("M306 651.6H894", 1, "#6d7c78");
+  g += F("M-20 930L292 846H908L1220 930V960H-20Z", "url(#wal)", 2.5);
+  for (let i = 0; i < 9; i++) g += L(`M${-20 + i * 9} ${(938 - i * 3).toFixed(0)}L${300 - i * 5} ${856 + i * 11}H${900 + i * 5}L${1220 - i * 9} ${(938 - i * 3).toFixed(0)}`, 1.1, "#7a4a2b88");
+  g += L("M-20 932L292 848H908L1220 932", 3, "#c4964a");
+
+  // Light on the walls and the desk, under everything that must stay readable
+  g += `<rect class="warm" width="1200" height="950" fill="url(#warm)"/><rect class="dark" width="1200" height="950" fill="#05070a"/><rect class="amb" width="1200" height="950" fill="url(#amb)"/><rect class="red" width="1200" height="950" fill="url(#red)"/>`;
 
   // ----- Middle: name, sign, map, dial, windows
   g += R(346, 78, 508, 46, "#101214", 1) + `<text x="600" y="115" text-anchor="middle" font-size="44" fill="#f0d798" stroke="#2c1d08" stroke-width=".8" style="font-family:Federo,sans-serif;font-weight:400" textLength="250">Grid Watch</text><path d="M362 101h92M746 101h92" stroke="#c4964a" stroke-width="2"/><path d="M370 94h76M370 108h76M754 94h76M754 108h76" stroke="#6f5020" stroke-width="1.6"/>`;
   g += R(346, 130, 508, 74, "#0c0e0f", 5, 2.5) + `<rect x="352" y="136" width="496" height="62" rx="3" class="glass"/><text id="sgT" x="600" y="167" text-anchor="middle" font-size="31" class="sgt" style="font-family:Federo,sans-serif;font-weight:400"></text><text id="sgS" x="600" y="189" text-anchor="middle" font-size="18" class="sgt"></text>`;
-  g += R(346, 212, 262, 320, "#0c0e0f", 3, 2.5) + `<rect x="352" y="218" width="250" height="308" fill="#12171a" stroke="#c4964a" stroke-width="2"/>`;
-  g += `<svg x="354" y="220" width="246" height="304" viewBox="0 0 460 568"><path d="${MAP.near}${MAP.ni}" fill="#242b30" stroke="#5c666e" stroke-width="1.4"/><path d="${MAP.gb}" fill="url(#gb)" stroke="#fff0c4" stroke-width="1.6" class="lit"/><g id="cables"></g><text x="14" y="54" font-size="33" fill="#d8d5cb" id="nt1"></text><text x="14" y="92" font-size="38" fill="#ecd091" id="nt2"></text></svg>`;
-  g += heroSvg(626, 210, 222);
-  g += R(630, 440, 214, 50, "#0c0e0f", 4);
-  for (let i = 0; i < 4; i++) { const x = 640 + i * 38 + (i > 1 ? 10 : 0); g += `<rect x="${x}" y="446" width="34" height="38" rx="3" fill="url(#drum)" stroke="#6f5020" stroke-width="1.6"/><text x="${x + 17}" y="475" text-anchor="middle" font-size="31" fill="#fff" id="dr${i}"></text>`; }
-  g += `<circle cx="717.5" cy="481" r="3.4" fill="#ecd091"/><text x="806" y="474" font-size="23" fill="#ecd091">Hz</text>`;
-  g += `<rect x="630" y="496" width="214" height="36" rx="3" fill="url(#bz)" stroke="${K}" stroke-width="2"/><text id="rd" x="737" y="520" text-anchor="middle" font-size="18.5" fill="#1a1204"></text>`;
-  g += R(346, 540, 508, 112, "#0c0e0f", 4, 2.5);
-  WIN.forEach(([id, n], i) => { const x = 353 + i % 4 * 124.5, y = 547 + (i / 4 | 0) * 51; g += `<a href="#c-${id}" class="win" id="w-${id}" aria-label="${n}: see the check"><rect x="${x}" y="${y}" width="120.5" height="47" rx="3"/><path d="M${x + 5} ${y + 6}h${110}" stroke="#ffffff30" stroke-width="2"/><text x="${x + 60}" y="${y + 30.5}" text-anchor="middle" font-size="19">${n}</text></a>`; });
+  g += R(346, 212, 262, 288, "#0c0e0f", 3, 2.5) + `<rect x="352" y="218" width="250" height="276" fill="#12171a" stroke="#c4964a" stroke-width="2"/>`;
+  g += `<svg x="354" y="220" width="246" height="272" viewBox="-26 0 512 566"><path d="${MAP.near}${MAP.ni}" fill="#242b30" stroke="#5c666e" stroke-width="1.4"/><path d="${MAP.gb}" fill="url(#gb)" stroke="#fff0c4" stroke-width="1.6" class="lit"/><g id="cables"></g><text x="-10" y="52" font-size="37" fill="#d8d5cb" id="nt1"></text><text x="-10" y="94" font-size="42" fill="#ecd091" id="nt2"></text></svg>`;
+  g += heroSvg(634, 208, 206);
+  g += R(630, 418, 214, 46, "#0c0e0f", 4);
+  for (let i = 0; i < 4; i++) { const x = 640 + i * 38 + (i > 1 ? 10 : 0); g += `<rect x="${x}" y="423" width="34" height="36" rx="3" fill="url(#drum)" stroke="#6f5020" stroke-width="1.6"/><text x="${x + 17}" y="451" text-anchor="middle" font-size="30" fill="#fff" id="dr${i}"></text>`; }
+  g += `<circle cx="717.5" cy="456" r="3.4" fill="#ecd091"/><text x="806" y="450" font-size="23" fill="#ecd091">Hz</text>`;
+  g += `<rect x="630" y="468" width="214" height="32" rx="3" fill="url(#bz)" stroke="${K}" stroke-width="2"/><text id="rd" x="737" y="490" text-anchor="middle" font-size="18.5" fill="#1a1204"></text>`;
 
-  // ----- The engineer, in three moods. Bodies go behind the desk, arms in front.
-  const skin = "#d8a47a", shirt = "#efe7d3", hair = "#2d1e15";
-  const face = (eyes, mouth, brow) => F("M578 700C576 672 588 664 600 664S624 672 622 700C621 716 610 726 600 726S579 716 578 700Z", skin) + `<circle cx="577" cy="701" r="5" fill="${skin}" stroke="${K}" stroke-width="1.8"/><circle cx="623" cy="701" r="5" fill="${skin}" stroke="${K}" stroke-width="1.8"/>` + F("M575 697C570 668 586 655 604 657C622 657 630 672 625 697L620 685C608 684 596 684 588 676C586 682 581 686 580 690Z", hair, 1.8) + brow + `<g fill="#ffffff22" stroke="${K}" stroke-width="1.8"><circle cx="590.5" cy="700" r="7.4"/><circle cx="609.5" cy="700" r="7.4"/><path d="M598 699h4"/></g>` + eyes + L("M600 704q3 4-1 6", 1.5) + mouth;
-  const body = F("M540 800C540 752 556 738 580 733H620C644 738 660 752 660 800Z", shirt) + F("M560 800L573 735L600 770L627 735L640 800Z", "#39505a") + F("M590 722h20v14l-10 9l-10-9z", skin, 1.8) + F("M583 732l17 13l-10 12zM617 732l-17 13l10 12z", "#fff9ea", 1.6) + F("M596 746h8l4 32l-8 10l-8-10z", "#8f2a1a", 1.6);
-  const dots = (x, y) => `<circle cx="${590.5 + x}" cy="${700 + y}" r="2.3" fill="${K}"/><circle cx="${609.5 + x}" cy="${700 + y}" r="2.3" fill="${K}"/>`;
-  g += `<g class="p0"><g transform="translate(0 6)">${body}<g transform="rotate(3 600 726)">${face(L("M586.5 701q4 3.4 8 0M605.5 701q4 3.4 8 0", 2), L("M594 716q6 4 12 0", 2), L("M585 689q5-3 10-1M605 688q5-2 10 1", 2))}</g></g></g>`;
-  g += `<g class="p1">${body}<g transform="rotate(-9 600 726) translate(0 -2)">${face(dots(-1.5, -3), L("M595 717h10", 2), L("M584 686q6-5 11-2M605 684q5-3 11 2", 2.2))}</g></g>`;
-  g += `<g class="p2"><g transform="translate(0 -9)">${body}${face(dots(1, 0), `<ellipse cx="600" cy="717" rx="4.6" ry="5.4" fill="#5a1a12" stroke="${K}" stroke-width="1.8"/>`, L("M584 687l11 3M616 687l-11 3", 2.4))}</g></g>`;
+  // ----- Eight instruments, one for each check
+  DIALS.forEach(([id, n, lo, hi, zones], i) => { const x = 410 + i % 4 * 126.7, y = 572 + (i / 4 | 0) * 131; let d = "";
+    d += `<circle class="halo" cx="${x}" cy="${y}" r="56"/><circle cx="${x}" cy="${y + 3}" r="46" fill="#0008"/><circle cx="${x}" cy="${y}" r="45.5" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="39" fill="${K}"/><circle class="face" cx="${x}" cy="${y}" r="37"/>`;
+    if (zones) { d += `<path d="${arc(x, y, 30, -SW / 2, SW / 2)}" fill="none" stroke="#4e8a5b" stroke-width="6.5"/>`; for (const [a, b, l] of zones) d += `<path d="${arc(x, y, 30, swing(lo, hi, a), swing(lo, hi, b))}" fill="none" stroke="${l > 1 ? "#c8321f" : "#e39a1c"}" stroke-width="6.5"/>`;
+      for (let k = 0; k <= 10; k++) d += L(`M${polar(x, y, 26, -SW / 2 + k * SW / 10)}L${polar(x, y, k % 5 ? 23 : 20, -SW / 2 + k * SW / 10)}`, k % 5 ? 1.1 : 2, "#1c1a16");
+      d += `<g class="needle" id="mn-${id}" style="transform-origin:${x}px ${y}px;transform:rotate(${-SW / 2}deg)"><path d="M${x - 2} ${y + 9}L${x - .8} ${y - 29}h1.6L${x + 2} ${y + 9}z" fill="#1c1a16"/></g><circle cx="${x}" cy="${y}" r="4.6" fill="url(#bz)" stroke="#4b3512"/><text id="mv-${id}" x="${x}" y="${y + 27}" text-anchor="middle" font-size="17" fill="#1c1a16"></text>`;
+    } else d += `<path d="${arc(x, y, 31, -62, 62)}" fill="none" stroke="#1c1a16" stroke-width="1.6"/><path d="${arc(x, y, 31, 118, 242)}" fill="none" stroke="#1c1a16" stroke-width="1.6"/><rect x="${x - 34}" y="${y - 14}" width="68" height="28" rx="2" class="flag"/><text id="mv-${id}" x="${x}" y="${y + 6}" text-anchor="middle" font-size="17.5" class="flagt"></text>`;
+    d += `<circle cx="${x + 40}" cy="${y - 34}" r="14" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle class="lamp" cx="${x + 40}" cy="${y - 34}" r="10" stroke="${K}" stroke-width="1.6"/><path d="${arc(x + 40, y - 34, 6.5, -70, 10)}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
+    d += `<rect class="tab" x="${x - 58}" y="${y + 50}" width="116" height="23" rx="3" fill="url(#bz)" stroke="${K}" stroke-width="1.8"/><text x="${x}" y="${y + 67}" text-anchor="middle" font-size="18" fill="#1a1204">${n}</text>`;
+    g += `<a href="#c-${id}" class="mod" id="w-${id}" aria-label="${n}: see the check"><rect x="${x - 63}" y="${y - 52}" width="126" height="128" fill="#0000" class="hit"/>${d}</a>`; });
 
-  // ----- The desk: one long walnut curve
-  g += F("M-10 812Q600 748 1210 812V850H-10Z", "url(#wal)", 2.5) + F("M-10 800Q600 736 1210 800V814Q600 750 -10 814Z", "#8a5a35", 2.5) + L("M-10 819Q600 755 1210 819", 3, "#c4964a");
-  for (let x = 40; x < 1200; x += 40) { const y = 822 - 32 * (1 - ((x - 600) / 610) ** 2); g += L(`M${x} ${(y + 8).toFixed(0)}V842`, 1.6, "#2b170d"); }
-  g += `<rect x="452" y="803" width="296" height="29" rx="3" fill="url(#bz)" stroke="${K}" stroke-width="2"/><text x="600" y="823.5" text-anchor="middle" font-size="18" fill="#1a1204">Unofficial. Built on public data.</text>`;
-  // log book, tea, lamp
-  g += F("M566 776L634 776L644 791L556 791Z", "#f4ecd6", 1.8) + L("M600 776V791M570 781h24M567 786h26M606 781h24M607 786h27", 1.2, "#8a8f88");
-  g += F("M494 764h22v16q0 6-6 6h-10q-6 0-6-6z", "#e9e2d0", 1.8) + L("M516 768q9 1 8 7t-9 5", 2.4, "#e9e2d0") + `<g class="steam">${L("M501 758q-5-7 0-13t0-12M509 758q-5-7 0-13t0-12", 2, "#ffffff66")}</g>`;
-  const lamp = (x, y) => `<path class="cone" d="M${x - 24} ${y - 52}L${x - 62} ${y + 4}H${x + 40}L${x + 10} ${y - 52}Z" fill="#ffe7a0" opacity=".2"/>` + F(`M${x + 8} ${y + 2}h32v-6h-32z`, "url(#bz)", 1.8) + L(`M${x + 24} ${y - 4}V${y - 48}L${x - 4} ${y - 66}`, 4.5, "#c4964a") + F(`M${x - 28} ${y - 52}q2-24 21-24t21 24z`, "#23533f", 2);
-  g += lamp(404, 786) + lamp(232, 794);
-  // telephone; the handset is on its cradle unless the engineer has it
-  g += F("M690 786q2-20 14-24h28q12 4 14 24z", "#17191b", 2) + `<circle cx="718" cy="774" r="8" fill="#e9e2d0" stroke="${K}" stroke-width="1.6"/><circle cx="718" cy="774" r="2.6" fill="#17191b"/>` + F("M704 762v-8h5v5h18v-5h5v8z", "#17191b", 1.6) + `<g class="onhook">${F("M690 756q0-9 10-9h36q10 0 10 9l-2 5q-9 1-11-6h-30q-2 7-11 6z", "#24282b", 2)}</g>`;
-  // arms
-  const cuff = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${skin}" stroke="${K}" stroke-width="1.8"/>`;
-  g += `<g class="p0">${F("M546 760C530 772 534 790 552 794L578 793L577 780L560 778L564 764Z", shirt)}${cuff(581, 786, 6.5)}${F("M654 760C670 772 666 790 648 794L628 793L629 780L640 778L636 764Z", shirt)}${cuff(622, 785, 6.5)}${L("M618 789L630 768", 3, "#8f2a1a")}</g>`;
-  g += `<g class="p1">${F("M546 756C530 768 534 788 552 793L574 792L573 779L560 776L564 760Z", shirt)}${cuff(578, 785, 6.5)}${F("M654 756C670 768 666 788 648 793L632 792L633 779L640 776L636 760Z", shirt)}${cuff(626, 785, 6.5)}${L("M640 789L656 784", 3, "#8f2a1a")}</g>`;
-  g += `<g class="p2">${F("M650 748C676 754 682 724 652 700L640 710C652 722 652 734 640 738Z", shirt)}${L("M627 672C638 684 638 702 627 714", 8.5, "#17191b")}<circle cx="626" cy="670" r="7.5" fill="#24282b" stroke="${K}" stroke-width="1.8"/><circle cx="625" cy="716" r="7.5" fill="#24282b" stroke="${K}" stroke-width="1.8"/>${cuff(640, 697, 8)}${L("M628 722C640 744 676 734 684 752S690 772 700 772", 2.2, "#17191b")}${F("M552 746C532 742 512 718 502 684L516 678C526 704 544 720 566 728Z", shirt)}${cuff(508, 676, 7.5)}${L("M506 670L501 657", 5, skin)}${L("M503 671L498 657M509 669L504.5 656", 1.4)}</g>`;
-  // teleprinter with the newest notice
-  g += F("M944 786q0-46 14-52h148q14 6 14 52z", "#26343a", 2.5) + R(962, 750, 140, 16, "#101416", 3, 1.6) + F("M966 758V676q0-7 7-7h118q7 0 7 7v82z", "#f4ecd6", 2) + `<text x="977" y="694" font-size="16.5" fill="#8c1d10" id="tp1"></text><text x="977" y="715" font-size="16.5" fill="#1c1a16" id="tp2"></text><text x="977" y="735" font-size="16.5" fill="#1c1a16" id="tp3"></text>`;
-  for (let i = 0; i < 9; i++) g += `<circle cx="${968 + i * 16}" cy="777" r="4" fill="#e9e2d0" stroke="${K}" stroke-width="1.2"/>`;
+  // ----- Two controls that work: the bell and the replay
+  g += `<rect x="350" y="783" width="500" height="58" rx="4" fill="url(#steel)" stroke="${K}" stroke-width="2.4"/>` + [[360, 793], [840, 793], [360, 831], [840, 831]].map(([x, y], i) => screw(x, y, 4, i * 40 + 20)).join("");
+  g += `<g id="bell" role="button" tabindex="0" aria-pressed="false" aria-label="Sound" class="ctl"><rect x="370" y="786" width="196" height="52" rx="4" class="hit" fill="#0000"/><rect x="380" y="792" width="30" height="40" rx="4" fill="#15191b" stroke="${K}" stroke-width="2"/><path d="M395 797v30" stroke="#3a4246" stroke-width="7" stroke-linecap="round"/><g class="lever"><path d="M392 812L390 824h10L398 812z" fill="#8a6428" stroke="${K}" stroke-width="1.4"/><circle cx="395" cy="825" r="8.5" fill="#d9302a" stroke="${K}" stroke-width="1.8"/></g><text x="420" y="818" font-size="20" fill="#14181a" id="bellT">Sound is off</text></g>`;
+  g += `<g id="play" role="button" tabindex="0" aria-label="Replay 23 June 2026" class="ctl"><rect x="572" y="786" width="262" height="52" rx="4" class="hit" fill="#0000"/><circle cx="604" cy="812" r="21" fill="url(#bz)" stroke="${K}" stroke-width="2"/><g class="push"><circle cx="604" cy="812" r="15" fill="#1f5a3c" stroke="${K}" stroke-width="2"/><path d="M599 804l13 8l-13 8z" fill="#f4ecd6"/></g><text x="636" y="818" font-size="20" fill="#14181a">Replay 23 June 2026</text></g>`;
+
+  // ----- In front of us: tea, the log book, the telephone, and our own hands
+  g += `<g transform="translate(26 88) scale(.9)"><ellipse cx="392" cy="903" rx="38" ry="22" fill="#d9d1bd" stroke="${K}" stroke-width="2"/><ellipse cx="392" cy="901" rx="27" ry="15" fill="#b9b09a"/>` + F("M369 876V893q2 14 23 14t23-14V876Z", "#efe7d3", 2) + `<ellipse cx="392" cy="876" rx="23" ry="11" fill="#efe7d3" stroke="${K}" stroke-width="2"/><ellipse cx="392" cy="877" rx="18" ry="8" fill="#7a4322"/>` + L("M415 880q15 0 13 11t-17 9", 4, "#efe7d3") + `<g class="steam">${L("M384 866q-6-8 0-15t0-13M398 866q-6-8 0-15t0-13", 2.4, "#ffffff70")}</g></g><g transform="translate(-20 0)">`;
+  g += F("M456 862Q520 850 598 864Q676 850 742 862L764 960H434Z", "#3d2a1c", 2) + F("M464 860Q528 850 598 863V960H440Z", "#f4ecd6", 1.8) + F("M734 860Q670 850 598 863V960H758Z", "#efe5cb", 1.8);
+  for (let i = 0; i < 4; i++) g += L(`M${459 - i * 6} ${884 + i * 21}Q528 ${876 + i * 21} 592 ${886 + i * 21}`, .9, "#9db0a6") + L(`M604 ${886 + i * 21}Q670 ${876 + i * 21} ${739 + i * 6} ${884 + i * 21}`, .9, "#9db0a6");
+  g += L("M612 881q8-7 14 0t14 0t14-1t16 1M612 902q9-6 15 0t16 0t12-1", 1.7, "#39506a");
+  g += `<text x="470" y="880" font-size="17" fill="#a02413" id="tp1"></text><text x="467" y="901" font-size="18" fill="#1c1a16" id="tp2"></text><text x="464" y="921" font-size="18" fill="#1c1a16" id="tp3"></text>`;
+  g += `</g><g transform="translate(24 54) scale(.94)"><g class="phone">` + F("M772 938q2-36 22-44h46q20 8 22 44z", "#17191b", 2.4) + `<circle cx="817" cy="916" r="15" fill="#e9e2d0" stroke="${K}" stroke-width="2"/>`; for (let i = 0; i < 9; i++) { const [a, b] = polar(817, 916, 10.5, i * 36 + 20); g += `<circle cx="${a}" cy="${b}" r="2.1" fill="#17191b"/>`; }
+  g += `<circle cx="817" cy="916" r="4.4" fill="#a02413"/>` + F("M797 894v-12h8v7h24v-7h8v12z", "#17191b", 1.8) + `<g class="hook">${F("M770 884q0-15 16-15h62q16 0 16 15l-3 8q-14 2-17-9h-54q-3 11-17 9z", "#24282b", 2.4)}</g></g><g class="ring">${L("M758 866q-9 10-9 23M748 857q-13 14-13 32M876 866q9 10 9 23M886 857q13 14 13 32", 3.4, "#ffd98a")}</g></g>`;
+  const skin = "#d8a47a", shirt = "#efe7d3";
+  g += `<g transform="translate(-42 19)">` + F("M392 962L424 928L458 944L450 962Z", shirt) + L("M418 934L452 950", 1.6, "#9a917c") + F("M426 930C432 914 448 906 464 903C476 901 488 903 489 909C490 915 480 917 472 918L492 921C500 923 499 931 491 931L475 930L487 935C493 939 488 946 480 944L458 940Z", skin, 1.8) + `</g>`;
+  g += `<g class="write" transform="translate(-24 0)">${F("M752 962L718 936L742 908L800 950V962Z", shirt)}${L("M725 940L749 912", 1.6, "#9a917c")}${L("M668 916L716 872", 6.5, "#d9a520")}${L("M668 916L673 911.5", 3.4, "#2b2b2b")}${L("M712 875.6L716 872", 6.5, "#a02413")}${F("M722 938C706 934 690 928 684 917C681 909 690 905 698 910L690 899C688 891 697 888 703 895L712 903C720 898 734 903 740 912Z", skin, 1.8)}${L("M698 910q6 3 9 9", 1.5)}</g>`;
+
+  // ----- Wide screens only: the desk wraps round, with a dial for each neighbour
+  g += `<g transform="translate(318 520) skewY(-16.2)"><text x="-164" y="34" text-anchor="middle" font-size="20" fill="#ecd091">Cables to our neighbours</text>`;
+  CABLES.forEach((n, i) => { const x = -264 + i % 3 * 98, y = 88 + (i / 3 | 0) * 122; g += `<circle cx="${x}" cy="${y}" r="36" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="30" fill="#f4ecd6" stroke="${K}" stroke-width="1.6"/><path d="${arc(x, y, 23, -115, 115)}" fill="none" stroke="#1c1a16" stroke-width="1.6"/>`; for (let k = 0; k <= 6; k++) g += L(`M${polar(x, y, 23, -115 + k * 230 / 6)}L${polar(x, y, k % 3 ? 19 : 15, -115 + k * 230 / 6)}`, k % 3 ? 1.2 : 2.2, "#1c1a16");
+    g += `<path class="needle" id="cb${i}" style="transform-origin:${x}px ${y}px" d="M${x - 1.8} ${y + 7}L${x - .7} ${y - 22}h1.4L${x + 1.8} ${y + 7}z" fill="#b52a18"/><circle cx="${x}" cy="${y}" r="3.6" fill="#1c1a16"/><text x="${x}" y="${y + 53}" text-anchor="middle" font-size="17" fill="#d8d5cb">${n}</text><text x="${x}" y="${y + 71}" text-anchor="middle" font-size="17" fill="#ecd091" id="cv${i}"></text>`; });
+  g += `</g><g transform="translate(882 520) skewY(16.2)">`;
+  for (let i = 0; i < 5; i++) { const x = 52 + i * 56, up = i % 2; g += R(x - 17, 34, 34, 92, "#1a2021", 4, 2) + `<circle cx="${x}" cy="${up ? 56 : 104}" r="6" fill="#c4964a" stroke="${K}" stroke-width="1.6"/>` + L(`M${x} 80L${x} ${up ? 56 : 104}`, 9, "#8a6428") + `<circle cx="${x}" cy="${up ? 50 : 110}" r="11" fill="#101214" stroke="#c4964a" stroke-width="2"/>`; }
+  for (let i = 0; i < 12; i++) { const x = 46 + i % 6 * 46, y = 172 + (i / 6 | 0) * 48; g += `<circle cx="${x}" cy="${y}" r="16" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10.5" fill="${["#7a1f16", "#1d2426", "#23533f"][(i * 5 + (i / 6 | 0)) % 3]}" stroke="${K}" stroke-width="1.6"/><path d="${arc(x, y, 6.6, -70, 10)}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45"/>`; }
+  g += `</g>`;
+  const lamp = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k} 1)"><path class="cone" d="M-24 -74L-84 26H54L10 -74Z" fill="#ffe7a0" opacity=".2"/>` + F("M4 22h44v-8H4z", "url(#bz)", 1.8) + L("M26 14V-64L-4 -90", 5.5, "#c4964a") + F("M-32 -72q2-30 25-30t25 30z", "#23533f", 2.2) + `</g>`;
+  g += lamp(1010, 902, -1);
 
   const lg = (id, a, stops) => `<linearGradient id="${id}" ${a}>${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
   const rg = (id, cx, cy, r, c, o) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
-  return `<svg id="scene" viewBox="0 0 1200 840" preserveAspectRatio="xMidYMid slice" data-state="x" style="font-family:var(--cond);font-weight:600" aria-label="A 1930s grid control room. The sign, dial and windows repeat what is written below."><defs>
-${lg("bz", 'x2="1" y2="1"', [[0, "#f6dfa4"], [.45, "#c4964a"], [1, "#7d5a22"]])}${lg("gold", 'x2="0" y2="1"', [[0, "#f7d98c"], [.6, "#d79f3f"], [1, "#8f621d"]])}${lg("wall", 'x2="0" y2="1"', [[0, "#5d686b"], [.5, "#465155"], [1, "#2c3438"]])}${lg("wal", 'x2="0" y2="1"', [[0, "#5e3620"], [1, "#301a0f"]])}${lg("gb", 'x2=".7" y2="1"', [[0, "#ffe9ae"], [.5, "#e0ae58"], [1, "#b98436"]])}${lg("drum", 'x2="0" y2="1"', [[0, "#000"], [.5, "#3c3c3a"], [1, "#000"]])}
+  return `<svg id="scene" viewBox="0 0 1200 950" preserveAspectRatio="xMidYMid slice" data-state="x" style="font-family:var(--cond);font-weight:600" aria-label="A 1930s grid control room, seen from the engineer's chair. The sign and dials repeat what is written below."><defs>
+${lg("bz", 'x2="1" y2="1"', [[0, "#f6dfa4"], [.45, "#c4964a"], [1, "#7d5a22"]])}${lg("gold", 'x2="0" y2="1"', [[0, "#f7d98c"], [.6, "#d79f3f"], [1, "#8f621d"]])}${lg("wall", 'x2="0" y2="1"', [[0, "#5d686b"], [.5, "#465155"], [1, "#2c3438"]])}${lg("con0", 'x2="0" y2="1"', [[0, "#55645f"], [.5, "#3d4a47"], [1, "#2b3533"]])}${lg("con1", 'x2="0" y2="1"', [[0, "#475450"], [1, "#232c2a"]])}${lg("steel", 'x2="0" y2="1"', [[0, "#e3e6e2"], [.5, "#b9bfbc"], [1, "#8d9592"]])}${lg("wal", 'x2="0" y2="1"', [[0, "#7a4a2c"], [1, "#452716"]])}${lg("gb", 'x2=".7" y2="1"', [[0, "#ffe9ae"], [.5, "#e0ae58"], [1, "#b98436"]])}${lg("drum", 'x2="0" y2="1"', [[0, "#000"], [.5, "#3c3c3a"], [1, "#000"]])}
 <linearGradient id="sky" x2="0" y2="1"><stop id="sk0"/><stop offset=".78" id="sk1"/></linearGradient>${rg("warm", 600, 0, 760, "#ffd98a", .34)}${rg("amb", 600, 560, 620, "#ff9d1e", .5)}${rg("red", 600, 460, 760, "#ff2410", .62)}</defs>${g}</svg>`;
 }
 
@@ -410,11 +433,14 @@ const say = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent
 function dress(s, C, fresh, top, title, sub) {
   $("scene").dataset.state = fresh ? top : "x";
   say("sgT", title); say("sgS", sub);
-  for (const c of C) $("w-" + c.id).setAttribute("class", "win lv" + (fresh && !c.none ? c.level : c.none ? "n" : "0"));
+  const f0 = s.freq.at(-1), D = s.demand && s.mode !== "replay" ? (s.demand.actual - s.demand.forecast) / 1000 : null, Q = s.sent, big = s.lost ? s.lost.filter(q => q.mw >= TRIP.lossLook && q.start > s.t - 3 * HOUR).reduce((a, q) => a + q.mw, 0) / 1000 : null, st = C.find(c => c.id === "stop"), nt = C.find(c => c.id === "notices"), em = C.find(c => c.id === "emergency");
+  const V = { freq: f0 && [f0.hz, f0.hz.toFixed(2)], spare: s.spare && [s.spare.mw / 1000, gw(s.spare.mw)], lost: big != null && [big, big ? gw(big * 1000) : "None"], demand: D != null && [D, (D < 0 ? "−" : "+") + Math.abs(D).toFixed(1) + "GW"], sent: Q && [Q.before ? Q.now / Q.before : 1, String(Q.now)],
+    emergency: [0, em.level ? "LIVE" : "None"], notices: [0, nt.level ? "LIVE" : "None"], stop: !st.none && [0, st.level ? st.value.replace("Netherlands", "Dutch").replace("Nuclear", "Nuclear") : "None"] };
+  DIALS.forEach(([id, , lo, hi]) => { const c = C.find(q => q.id === id), v = V[id]; $("w-" + id).setAttribute("class", "mod lv" + (c.none || !v ? "n" : fresh ? c.level : 0)); say("mv-" + id, v ? v[1] : "–"); if (lo != null) $("mn-" + id).style.transform = `rotate(${v ? swing(lo, hi, v[0]) : -SW / 2 - 8}deg)`; });
   const f = s.freq.at(-1); if (f) { turnHero(f.hz); [...f.hz.toFixed(2).replace(".", "")].forEach((n, i) => say("dr" + i, n)); say("rd", (fresh ? "Last reading " : dm(f.t) + ", ") + hms(f.t)); }
   const h = sunHeight(s.t), sky = h > 6 ? ["#6f9ab8", "#d5dfd6"] : h > -7 ? ["#33426b", "#e5914f"] : ["#0a1222", "#2b3f5c"]; $("sk0").setAttribute("stop-color", sky[0]); $("sk1").setAttribute("stop-color", sky[1]); $("stars").setAttribute("opacity", h > -4 ? 0 : 1); $("town").setAttribute("opacity", h > 3 ? 0 : 1);
-  const [H, M] = hm(s.mode === "replay" ? s.t : Date.now()).split(":").map(Number); $("ckh").setAttribute("transform", `rotate(${H % 12 * 30 + M / 2} 1030 204)`); $("ckm").setAttribute("transform", `rotate(${M * 6} 1030 204)`);
-  const m = s.mix; if (m) { const net = Object.keys(MAP.cables).reduce((a, k) => a + (m[k] || 0), 0); [(m.CCGT || 0) + (m.OCGT || 0), m.WIND, m.NUCLEAR, m.BIOMASS, s.solar?.mw, net].forEach((v, i) => { $("sd" + i).style.transform = `rotate(${-115 + Math.min(1, Math.max(0, (v || 0) / 20000)) * 230}deg)`; say("sv" + i, v == null ? "–" : v < -20 ? "out " + gw(v) : gw(v)); }); say("nt1", Math.abs(net) < 50 ? "Cables" : net > 0 ? "Taking in" : "Sending out"); say("nt2", Math.abs(net) < 50 ? "level" : gw(net)); }
+  const [H, M] = hm(s.mode === "replay" ? s.t : Date.now()).split(":").map(Number); $("ckh").setAttribute("transform", `rotate(${H % 12 * 30 + M / 2} 1030 184)`); $("ckm").setAttribute("transform", `rotate(${M * 6} 1030 184)`);
+  const m = s.mix; if (m) { CABLES.forEach((n, i) => { const v = Object.entries(MAP.cables).reduce((a, [k, c]) => a + (c.c === n ? m[k] || 0 : 0), 0); $("cb" + i).style.transform = `rotate(${Math.max(-1, Math.min(1, v / 4000)) * 115}deg)`; say("cv" + i, Math.abs(v) < 15 ? "idle" : (v > 0 ? "in " : "out ") + gw(v)); }); const net = Object.keys(MAP.cables).reduce((a, k) => a + (m[k] || 0), 0); [(m.CCGT || 0) + (m.OCGT || 0), m.WIND, m.NUCLEAR, m.BIOMASS, s.solar?.mw, net].forEach((v, i) => { $("sd" + i).style.transform = `rotate(${-115 + Math.min(1, Math.max(0, (v || 0) / 20000)) * 230}deg)`; say("sv" + i, v == null ? "–" : v < -20 ? "out " + gw(v) : gw(v)); }); say("nt1", Math.abs(net) < 50 ? "Cables" : net > 0 ? "Taking in" : "Sending out"); say("nt2", Math.abs(net) < 50 ? "level" : gw(net)); }
   const n = s.notices.filter(q => q.t <= s.t).sort((a, b) => b.t - a.t)[0], l = !n ? ["No notices yet", ""] : n.kind === "margin" ? (n.off ? ["Margin notice", "called off"] : ["Margin notice", n.mw ? `${n.mw.toLocaleString("en-GB")}MW short` : "issued"])
     : ({ order: n.off ? ["Emergency order", "lifted"] : ["EMERGENCY ORDER", "issued"], help: ["Britain asks for", "emergency power"], neighbour: ["A neighbour asks", "Britain for help"], recall: ["Equipment called", "back early"], it: ["Computer problem", "at NESO"], web: ["A data page", "isn't working"], demand: ["DEMAND WARNING", "read below"] })[n.kind] || ["Unfamiliar notice", "read below"];
   say("tp1", n ? `${dm(n.t)}, ${hm(n.t)}` : "NESO"); say("tp2", l[0]); say("tp3", l[1]);
@@ -652,6 +678,8 @@ async function run(name) {
 }
 
 /* ---------- Replay of 23 June 2026 ---------- */
+$("stage").innerHTML = buildScene();
+for (const id of ["bell", "play"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $(id).onclick(); } });
 let at = 0, timer = 0; const LAST = 254;
 function show(i) {
   at = i; const t = JUNE.start + i * MIN + 3e4, H = JUNE.mix.filter(q => q.t <= t), m = H.at(-1), by = {};
@@ -665,9 +693,9 @@ $("pause").onclick = () => { if (timer) return pauseAt(true); if (at >= LAST) sh
 $("stop").onclick = () => { pauseAt(true); replaying = false; $("desk").hidden = true; paint(now); $("play").focus(); };
 $("scrub").oninput = e => { pauseAt(true); show(+e.target.value); };
 
-$("bell").onclick = () => { sound = !sound; $("bell").textContent = sound ? "Sound is on" : "Turn sound on"; $("bell").setAttribute("aria-pressed", sound); if (sound) try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); ding(1); } catch {} try { if (sound && Notification.permission === "default") Notification.requestPermission(); } catch {} };
+$("bell").onclick = () => { sound = !sound; $("bellT").textContent = sound ? "Sound is on" : "Sound is off"; $("bell").setAttribute("aria-pressed", sound); if (sound) try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); ding(1); } catch {} try { if (sound && Notification.permission === "default") Notification.requestPermission(); } catch {} };
 
-$("stage").innerHTML = buildScene(); paint(now);
+paint(now);
 for (const n in jobs) run(n);
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => replaying ? show(at) : recorder(now), 150); });
 </script>
