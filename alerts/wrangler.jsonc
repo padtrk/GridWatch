@@ -1,5 +1,5 @@
 {
-  // Grid Watch phone alerts. Cloudflare reads this file and sets itself up from it.
+  // Grid Canary phone alerts. Cloudflare reads this file and sets itself up from it.
   "name": "gridwatch",
   "main": "worker.js",
   "compatibility_date": "2026-06-01",
@@ -7,6 +7,7 @@
   // its memory, which Cloudflare makes by itself on the first install
   "durable_objects": { "bindings": [{ "name": "WATCH", "class_name": "Watch" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Watch"] }],
+  "workers_dev": true, // its own web page, which says whether it is working
   "keep_vars": true, // never wipe settings added in the dashboard
   "observability": { "enabled": true }
 }

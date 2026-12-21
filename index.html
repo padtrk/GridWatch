@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Grid Watch</title>
+<title>Grid Canary</title>
 <meta name="description" content="Flags early signs of trouble on Britain's electricity grid">
 <meta name="theme-color" content="#23272b">
 <!--
-  GRID WATCH. One file, no build step. Upload it to GitHub Pages as index.html.
+  GRID CANARY. One file, no build step. Upload it to GitHub Pages as index.html.
 
   It reads Elexon's public feed straight from the visitor's browser. If the
-  browser is refused, put your Grid Watch Worker's address in WORKER near the
+  browser is refused, put your Grid Canary Worker's address in WORKER near the
   top of the script and it will read the feed through that instead.
 
   Contains BMRS data (c) Elexon Limited copyright and database right.
@@ -130,14 +130,22 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 .mod.lv1 .lamp{fill:#ffb42e;filter:drop-shadow(0 0 8px #ffb42e) drop-shadow(0 0 16px #ffb42e)}.mod.lv1 .halo{fill:#ffb42e;opacity:.6;filter:blur(7px)}.mod.lv1 .face{fill:#ffe2a4}.mod.lv1 .flag{fill:#ffb42e}.mod.lv1 .flagt{fill:#1a1204}
 .mod.lv2 .lamp{fill:#ff3a20;filter:drop-shadow(0 0 8px #ff3a20) drop-shadow(0 0 18px #ff3a20)}.mod.lv2 .halo{fill:#ff3a20;opacity:.75;filter:blur(7px)}.mod.lv2 .face{fill:#ffc9ba}.mod.lv2 .flag{fill:#d2260f}.mod.lv2 .flagt{fill:#fff}
 .mod:hover .tab,.ctl:hover .hit{stroke:#fff}.ctl{cursor:pointer}.mod:focus-visible,.ctl:focus-visible{outline:none}.mod:focus-visible .hit,.ctl:focus-visible .hit{stroke:#fff;stroke-width:3}
-.lever{transition:transform .25s;transform-origin:395px 812px}.ctl[aria-pressed=true] .lever{transform:scaleY(-1)}.ctl[aria-pressed=true] .lever circle{fill:#2f8a54}.ctl:active .push{transform:translateY(1.5px)}
+.lever{transition:transform .25s;transform-origin:472px 812px}.ctl[aria-pressed=true] .lever{transform:scaleY(-1)}.ctl[aria-pressed=true] .lever circle{fill:#2f8a54}.ctl:active .push{transform:translateY(1.5px)}
 #scene .warm,#scene .amb,#scene .red,#scene .dark{opacity:0;transition:opacity .9s;pointer-events:none}
 #scene[data-state="0"] .warm{opacity:1}
 #scene[data-state="1"] .amb{opacity:1}#scene[data-state="1"] .dark{opacity:.22}#scene[data-state="1"] .ceil{filter:brightness(.72)}
 #scene[data-state="2"] .dark{opacity:.36}#scene[data-state="2"] .red{opacity:1;animation:alarm 2.6s ease-in-out infinite}
 #scene[data-state="x"] .dark{opacity:.66}#scene[data-state="x"] .ceil,#scene[data-state="2"] .ceil{filter:brightness(.32)}
 #scene .ceil{transition:filter .9s}#scene .cone{opacity:.16}#scene[data-state="x"] .cone,#scene[data-state="2"] .cone{opacity:.34}
-#scene:not([data-state="0"]) .steam{display:none}#scene .ring{opacity:0}
+/* The canary */
+#bird .den{fill:#ffd98a;opacity:0;transition:opacity .9s}#scene[data-state="0"] .den{opacity:.13}#scene[data-state="1"] .den{fill:#ff9d1e;opacity:.2}#scene[data-state="2"] .den{fill:#ff2410;opacity:.34}
+#bird .b0,#bird .b1,#bird .b2,#bird .cloth,#bird .notes{display:none}
+#scene[data-state="0"] #bird .b0,#scene[data-state="0"] #bird .notes,#scene[data-state="1"] #bird .b1,#scene[data-state="2"] #bird .b2,#scene[data-state="x"] #bird .cloth{display:inline}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:4px -38px}.open{animation:beak .6s steps(1) infinite;transform-origin:26px -76px}
+.note g{animation:note 3.6s ease-out infinite}.n2 g{animation-delay:-1.2s}.n3 g{animation-delay:-2.4s}
+@keyframes bob{50%{transform:rotate(-5deg) translateY(-1px)}}@keyframes beak{50%{transform:scaleY(.5)}}@keyframes note{0%{opacity:0;transform:translate(-5px,9px) scale(.6)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(5px,-13px) scale(1.05)}}
+.plume{animation:plume 5s ease-in infinite}@keyframes plume{0%{transform:translate(0,-26px)}50%{transform:translate(10px,8px) rotate(14deg)}80%,100%{transform:translate(2px,42px)}}
+#scene .ring{opacity:0}
 #scene[data-state="2"] .ring{animation:ring 1.6s steps(1) infinite}#scene[data-state="2"] .hook{animation:shake 1.6s linear infinite;transform-origin:817px 884px}
 @keyframes ring{0%,55%{opacity:1}56%,100%{opacity:0}}@keyframes shake{0%,56%,100%{transform:none}6%,18%,30%,42%{transform:translateY(-4px) rotate(-3deg)}12%,24%,36%,48%{transform:translateY(-3px) rotate(3deg)}}
 #scene[data-state="0"] .glass{fill:#fff1c9}#scene[data-state="0"] .sgt,#scene[data-state="1"] .sgt{fill:#1a1204}
@@ -146,7 +154,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 @keyframes alarm{50%{opacity:.55}}
 .strip{background:linear-gradient(#0f1113,#1b1f22);border-bottom:1px solid #000;padding:16px max(18px,calc(50% - 610px)) 18px;display:grid;gap:12px}
 .strip .btns{display:flex;flex-wrap:wrap;gap:10px}.strip .key,.strip .ghost{padding:14px 16px}
-#why{font-size:1.08rem}
+#why{font-size:1.08rem}.tag2{color:var(--brass-lt)}
 .board li{scroll-margin-top:12px}
 
 /* Cables */
@@ -188,11 +196,12 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 </style>
 </head>
 <body>
-<h1 class="vh">Grid Watch: early signs of trouble on Britain's electricity grid</h1>
+<h1 class="vh">Grid Canary: early signs of trouble on Britain's electricity grid</h1>
 <div class="room"><div class="stage" id="stage"></div></div>
 <div class="strip">
   <p class="src" id="src" data-mode="saved"><span class="pip"></span><span id="srcText"></span></p>
   <p id="why" aria-live="polite"></p>
+  <p class="tag2">Watching for the first signs of a black sky event: a long, widespread power cut.</p>
   <p class="src">Unofficial. Built on public data from NESO, Elexon and Sheffield Solar.</p>
 </div>
 
@@ -204,7 +213,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 
   <section class="slab work" aria-labelledby="d">
     <h2 id="d">Eight live checks</h2>
-    <p class="lede">These are the eight dials on the desk. Each lamp lights when its trigger is met. The triggers are Grid Watch's own, not an official rating.</p>
+    <p class="lede">These are the eight dials on the desk. Each lamp lights when its trigger is met. The canary sings while they're all clear, goes quiet if one lights, drops off its perch if one goes red, and is covered up when there's no live data. The triggers are Grid Canary's own, not an official rating.</p>
     <ol class="board" id="board"></ol>
   </section>
 
@@ -233,7 +242,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 
   <section class="slab log" aria-labelledby="l">
     <h2 id="l">Notices from the grid operator</h2>
-    <p class="lede">In Grid Watch's shorthand, latest first. Open one to read NESO's own words. Routine price notices and planned computer work are left out.</p>
+    <p class="lede">In Grid Canary's shorthand, latest first. Open one to read NESO's own words. Routine price notices and planned computer work are left out.</p>
     <ul class="key4"><li><b>Serious:</b> NESO is using emergency powers.</li><li><b>Tight:</b> NESO wants a thicker safety cushion. Common, and usually passes.</li><li><b>Worth knowing:</b> something out of the ordinary.</li><li><b>Website only:</b> a data page is broken, not the grid.</li></ul>
     <ol class="book" id="book"></ol>
     <div class="from" id="s-log"></div>
@@ -242,10 +251,10 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 </main>
 
 <footer>
-  <p><strong>A flag is a reason to pick up the phone. It is not a blackout, and it is not proof.</strong> Many flags will turn out to be nothing. Some problems will never show up here, because voltage, inertia and control room failures have no live public feed that Grid Watch could find.</p>
+  <p><strong>A flag is a reason to pick up the phone. It is not a blackout, and it is not proof.</strong> Many flags will turn out to be nothing. Some problems will never show up here, because voltage, inertia and control room failures have no live public feed that Grid Canary could find.</p>
   <details><summary>How the triggers were set</summary>
     <ul>
-      <li>They are Grid Watch's own judgement, not official limits. Expect to adjust them.</li>
+      <li>They are Grid Canary's own judgement, not official limits. Expect to adjust them.</li>
       <li><strong>Spare supply:</strong> on 23 June 2026 the forecast fell to 3.6GW. On four other days checked, two of them with margin notices, it never went below 6.9GW. The trigger was chosen knowing what happened on 23 June.</li>
       <li><strong>Frequency:</strong> 49.5 and 50.5 are the legal limits. NESO's reports from April to October 2026 list one spell of over a minute beyond 49.7 or 50.3, with June withheld.</li>
       <li><strong>Demand:</strong> NESO's average miss in 2026 was 762MW, up to October.</li>
@@ -254,7 +263,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
     </ul>
   </details>
   <p><strong>Who's who.</strong> NESO, the National Energy System Operator, runs the grid. Elexon publishes NESO's data, and outage reports from power companies. Sheffield Solar is a University of Sheffield project that estimates solar output.</p>
-  <p>Grid Watch is unofficial. NESO and Elexon have not checked it.</p>
+  <p>Grid Canary is unofficial. NESO and Elexon have not checked it.</p>
   <p>Contains BMRS data © Elexon Limited copyright and database right. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive">Sheffield Solar PV_Live</a>. Coastlines from Natural Earth.</p>
 </footer>
 
@@ -311,6 +320,26 @@ function heroSvg(x, y, size) {
   return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 320 320">${s}</svg>`;
 }
 const turnHero = v => $("hn").style.transform = `rotate(${-125 + (Math.min(50.6, Math.max(49.4, v)) - 49.4) / 1.2 * 250}deg)`;
+
+// The canary. It sings while every check is clear, goes quiet when one lights, drops to the floor on red,
+// and has a cloth over its cage when there is no live data to judge.
+function canary(F, L) {
+  const Y = "#ffd334", D = "#e3a21a", O = "#ea7a2c", note = (x, y, k) => `<g class="note n${k}" transform="translate(${x} ${y})"><g><ellipse cx="0" cy="0" rx="4.4" ry="3.3" transform="rotate(-18)"/><path d="M3.6 -1V-15q6 2 6 8" fill="none" stroke-width="2.2"/></g></g>`;
+  const cage = "M-40 -10V-84C-40 -113 -19 -128 0 -128C19 -128 40 -113 40 -84V-10", bars = (a, w, o) => a.map(x => `<path d="M${x} -14V-84Q${x} -114 ${x * .12} -127" fill="none" stroke="#d9ab58" stroke-width="${w}" opacity="${o}"/>`).join("");
+  let c = `<ellipse cx="0" cy="0" rx="48" ry="7" fill="#0006"/>` + F(cage + "Z", "#11181b", 2.2) + `<path class="den" d="${cage}Z"/>` + bars([-34, -20, -7, 7, 20, 34], 1.3, .42);
+  c += L("M0 -127V-104M-15 -96a15 9 0 0 1 30 0", 1.2, "#8a6428") + L("M-38 -36H38", 5.4) + L("M-38 -36H38", 3, "#9a6233");
+  // singing
+  c += `<g class="b0"><g class="bob">` + F("M-10 -47L-33 -27L-26 -23L0 -40Z", D, 1.8) + L("M2 -42V-35M9 -42V-35", 2.4, "#a8571c") + F("M-17 -48C-17 -63 -5 -70 3 -75C7 -88 26 -89 28 -75C29 -66 25 -61 22 -52C18 -39 -2 -36 -11 -41Z", Y) + F("M-9 -53C-3 -63 9 -63 11 -54C5 -45 -8 -40 -21 -40C-17 -44 -13 -48 -9 -53Z", D, 1.6) + `<path d="M12 -44q8-5 10-14" fill="none" stroke="#fff0a8" stroke-width="3" stroke-linecap="round"/><g class="open">${F("M26 -80L38 -89L29 -75Z", O, 1.5)}${F("M28.5 -75L38 -76L27 -70Z", O, 1.5)}</g><circle cx="20" cy="-78" r="2.9" fill="${K}"/><circle cx="21" cy="-79" r="1" fill="#fff"/></g></g>`;
+  // quiet: feathers fluffed, watching
+  c += `<g class="b1">` + F("M-12 -46L-30 -26L-22 -22L-2 -38Z", D, 1.8) + L("M0 -40V-35M8 -40V-35", 2.4, "#a8571c") + F("M-20 -46L-23 -52L-18 -55L-19 -62L-12 -64L-11 -72L-3 -72L1 -80L8 -77L15 -81L19 -74L26 -72L25 -64L29 -58L25 -52L26 -45L18 -43L13 -37L5 -39L-3 -36L-8 -41L-16 -40Z", Y) + F("M-13 -54C-6 -62 5 -60 7 -52C1 -45 -8 -41 -18 -42Z", D, 1.6) + F("M24 -67L34 -62L24 -59Z", O, 1.5) + `<circle cx="16" cy="-67" r="5" fill="#fff" stroke="${K}" stroke-width="1.4"/><circle cx="17.4" cy="-67" r="2.5" fill="${K}"/></g>`;
+  // off its perch, huddled on the floor
+  c += `<g class="b2">` + F("M-14 -22L-36 -28L-35 -20L-12 -13Z", D, 1.8) + F("M-21 -17C-22 -32 -6 -38 6 -35C12 -41 27 -38 28 -26C29 -16 20 -11 10 -11H-14C-19 -11 -21 -13 -21 -17Z", Y) + F("M-13 -26C-4 -33 8 -30 8 -23C0 -17 -12 -14 -22 -15Z", D, 1.6) + F("M26 -25L35 -18L24 -17Z", O, 1.5) + L("M15 -27q4 3.4 8 .4", 2.2) + `<g class="plume">${F("M-22 -60q8-7 17-4q-6 8-17 4z", Y, 1.3)}</g></g>`;
+  c += bars([-27, 27], 1.5, .75) + L("M-40 -84H40", 2.4, "#c4964a") + L(cage, 5) + L(cage, 2.6, "#e0b765");
+  c += `<circle cx="0" cy="-133" r="5" fill="none" stroke="${K}" stroke-width="5"/><circle cx="0" cy="-133" r="5" fill="none" stroke="#e0b765" stroke-width="2.4"/><rect x="-45" y="-12" width="90" height="14" rx="3" fill="url(#bz)" stroke="${K}" stroke-width="2"/>`;
+  c += `<g class="cloth">` + F("M-47 -3C-44 -40 -46 -70 -42 -90C-38 -116 -18 -131 0 -131C18 -131 38 -116 42 -90C46 -70 44 -40 47 -3Q39 4 31 -3Q23 4 16 -3Q8 4 0 -3Q-8 4 -16 -3Q-23 4 -31 -3Q-39 4 -47 -3Z", "#6d303c", 2.4) + L("M-10 -127Q-29 -80 -31 -8M0 -128V-9M10 -127Q29 -80 31 -8M-5 -126Q-15 -70 -16 -8M5 -126Q15 -70 16 -8", 1.6, "#451f29") + L("M-44 -12Q-39 -5 -31 -12T-16 -12T0 -12T16 -12T31 -12T44 -12", 2, "#c4964a") + `</g>`;
+  return `<g id="bird" role="button" tabindex="0" class="ctl" transform="translate(392 917)"><title id="birdT"></title><rect x="-48" y="-140" width="96" height="146" rx="6" class="hit" fill="#0000"/>${c}<g class="notes" fill="#ffe7a0" stroke="#ffe7a0">${note(34, -116, 1)}${note(-42, -112, 2)}${note(28, -122, 3)}</g></g>`;
+}
+const MOOD = ["The canary is singing. Every check that has data is clear.", "The canary has gone quiet. Something is worth a look.", "The canary is off its perch. Check now."], COVERED = "The canary's cage is covered. There is no live data.";
 
 function buildScene() {
   const rnd = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(11), L = (d, w = 2, c = K) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -370,7 +399,7 @@ function buildScene() {
   g += `<rect class="warm" width="1200" height="950" fill="url(#warm)"/><rect class="dark" width="1200" height="950" fill="#05070a"/><rect class="amb" width="1200" height="950" fill="url(#amb)"/><rect class="red" width="1200" height="950" fill="url(#red)"/>`;
 
   // ----- Middle: name, sign, map, dial, windows
-  g += R(346, 78, 508, 46, "#101214", 1) + `<text x="600" y="115" text-anchor="middle" font-size="44" fill="#f0d798" stroke="#2c1d08" stroke-width=".8" style="font-family:Federo,sans-serif;font-weight:400" textLength="250">Grid Watch</text><path d="M362 101h92M746 101h92" stroke="#c4964a" stroke-width="2"/><path d="M370 94h76M370 108h76M754 94h76M754 108h76" stroke="#6f5020" stroke-width="1.6"/>`;
+  g += R(346, 78, 508, 46, "#101214", 1) + `<text x="600" y="115" text-anchor="middle" font-size="44" fill="#f0d798" stroke="#2c1d08" stroke-width=".8" style="font-family:Federo,sans-serif;font-weight:400" textLength="268">Grid Canary</text><path d="M362 101h92M746 101h92" stroke="#c4964a" stroke-width="2"/><path d="M370 94h76M370 108h76M754 94h76M754 108h76" stroke="#6f5020" stroke-width="1.6"/>`;
   g += R(346, 130, 508, 74, "#0c0e0f", 5, 2.5) + `<rect x="352" y="136" width="496" height="62" rx="3" class="glass"/><text id="sgT" x="600" y="167" text-anchor="middle" font-size="31" class="sgt" style="font-family:Federo,sans-serif;font-weight:400"></text><text id="sgS" x="600" y="189" text-anchor="middle" font-size="18" class="sgt"></text>`;
   g += R(346, 212, 262, 288, "#0c0e0f", 3, 2.5) + `<rect x="352" y="218" width="250" height="276" fill="#12171a" stroke="#c4964a" stroke-width="2"/>`;
   g += `<svg x="354" y="220" width="246" height="272" viewBox="-26 0 512 566"><path d="${MAP.near}${MAP.ni}" fill="#242b30" stroke="#5c666e" stroke-width="1.4"/><path d="${MAP.gb}" fill="url(#gb)" stroke="#fff0c4" stroke-width="1.6" class="lit"/><g id="cables"></g><text x="-10" y="52" font-size="37" fill="#d8d5cb" id="nt1"></text><text x="-10" y="94" font-size="42" fill="#ecd091" id="nt2"></text></svg>`;
@@ -392,12 +421,12 @@ function buildScene() {
     g += `<a href="#c-${id}" class="mod" id="w-${id}" aria-label="${n}: see the check"><rect x="${x - 63}" y="${y - 52}" width="126" height="128" fill="#0000" class="hit"/>${d}</a>`; });
 
   // ----- Two controls that work: the bell and the replay
-  g += `<rect x="350" y="783" width="500" height="58" rx="4" fill="url(#steel)" stroke="${K}" stroke-width="2.4"/>` + [[360, 793], [840, 793], [360, 831], [840, 831]].map(([x, y], i) => screw(x, y, 4, i * 40 + 20)).join("");
-  g += `<g id="bell" role="button" tabindex="0" aria-pressed="false" aria-label="Sound" class="ctl"><rect x="370" y="786" width="196" height="52" rx="4" class="hit" fill="#0000"/><rect x="380" y="792" width="30" height="40" rx="4" fill="#15191b" stroke="${K}" stroke-width="2"/><path d="M395 797v30" stroke="#3a4246" stroke-width="7" stroke-linecap="round"/><g class="lever"><path d="M392 812L390 824h10L398 812z" fill="#8a6428" stroke="${K}" stroke-width="1.4"/><circle cx="395" cy="825" r="8.5" fill="#d9302a" stroke="${K}" stroke-width="1.8"/></g><text x="420" y="818" font-size="20" fill="#14181a" id="bellT">Sound is off</text></g>`;
-  g += `<g id="play" role="button" tabindex="0" aria-label="Replay 23 June 2026" class="ctl"><rect x="572" y="786" width="262" height="52" rx="4" class="hit" fill="#0000"/><circle cx="604" cy="812" r="21" fill="url(#bz)" stroke="${K}" stroke-width="2"/><g class="push"><circle cx="604" cy="812" r="15" fill="#1f5a3c" stroke="${K}" stroke-width="2"/><path d="M599 804l13 8l-13 8z" fill="#f4ecd6"/></g><text x="636" y="818" font-size="20" fill="#14181a">Replay 23 June 2026</text></g>`;
+  g += `<rect x="440" y="783" width="410" height="58" rx="4" fill="url(#steel)" stroke="${K}" stroke-width="2.4"/>` + [[450, 792], [840, 793], [450, 832], [840, 831]].map(([x, y], i) => screw(x, y, 4, i * 40 + 20)).join("");
+  g += `<g id="bell" role="button" tabindex="0" aria-pressed="false" aria-label="Sound" class="ctl"><rect x="446" y="786" width="138" height="52" rx="4" class="hit" fill="#0000"/><rect x="457" y="792" width="30" height="40" rx="4" fill="#15191b" stroke="${K}" stroke-width="2"/><path d="M472 797v30" stroke="#3a4246" stroke-width="7" stroke-linecap="round"/><g class="lever"><path d="M469 812L467 824h10L475 812z" fill="#8a6428" stroke="${K}" stroke-width="1.4"/><circle cx="472" cy="825" r="8.5" fill="#d9302a" stroke="${K}" stroke-width="1.8"/></g><text x="495" y="818" font-size="20" fill="#14181a" id="bellT">Sound is off</text></g>`;
+  g += `<g id="play" role="button" tabindex="0" aria-label="Replay 23 June 2026" class="ctl"><rect x="588" y="786" width="248" height="52" rx="4" class="hit" fill="#0000"/><circle cx="613" cy="812" r="21" fill="url(#bz)" stroke="${K}" stroke-width="2"/><g class="push"><circle cx="613" cy="812" r="15" fill="#1f5a3c" stroke="${K}" stroke-width="2"/><path d="M608 804l13 8l-13 8z" fill="#f4ecd6"/></g><text x="643" y="818" font-size="20" fill="#14181a">Replay 23 June 2026</text></g>`;
 
-  // ----- In front of us: tea, the log book, the telephone, and our own hands
-  g += `<g transform="translate(26 88) scale(.9)"><ellipse cx="392" cy="903" rx="38" ry="22" fill="#d9d1bd" stroke="${K}" stroke-width="2"/><ellipse cx="392" cy="901" rx="27" ry="15" fill="#b9b09a"/>` + F("M369 876V893q2 14 23 14t23-14V876Z", "#efe7d3", 2) + `<ellipse cx="392" cy="876" rx="23" ry="11" fill="#efe7d3" stroke="${K}" stroke-width="2"/><ellipse cx="392" cy="877" rx="18" ry="8" fill="#7a4322"/>` + L("M415 880q15 0 13 11t-17 9", 4, "#efe7d3") + `<g class="steam">${L("M384 866q-6-8 0-15t0-13M398 866q-6-8 0-15t0-13", 2.4, "#ffffff70")}</g></g><g transform="translate(-20 0)">`;
+  // ----- In front of us: the canary, the log book, the telephone, and our own hands
+  g += canary(F, L) + `<g transform="translate(-20 0)">`;
   g += F("M456 862Q520 850 598 864Q676 850 742 862L764 960H434Z", "#3d2a1c", 2) + F("M464 860Q528 850 598 863V960H440Z", "#f4ecd6", 1.8) + F("M734 860Q670 850 598 863V960H758Z", "#efe5cb", 1.8);
   for (let i = 0; i < 4; i++) g += L(`M${459 - i * 6} ${884 + i * 21}Q528 ${876 + i * 21} 592 ${886 + i * 21}`, .9, "#9db0a6") + L(`M604 ${886 + i * 21}Q670 ${876 + i * 21} ${739 + i * 6} ${884 + i * 21}`, .9, "#9db0a6");
   g += L("M612 881q8-7 14 0t14 0t14-1t16 1M612 902q9-6 15 0t16 0t12-1", 1.7, "#39506a");
@@ -432,7 +461,7 @@ const say = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent
 // Sets the room from the same readings as the text below it
 function dress(s, C, fresh, top, title, sub) {
   $("scene").dataset.state = fresh ? top : "x";
-  say("sgT", title); say("sgS", sub);
+  say("sgT", title); say("sgS", sub); const mood = fresh ? MOOD[top] : COVERED; $("bird").setAttribute("aria-label", mood); say("birdT", mood);
   const f0 = s.freq.at(-1), D = s.demand && s.mode !== "replay" ? (s.demand.actual - s.demand.forecast) / 1000 : null, Q = s.sent, big = s.lost ? s.lost.filter(q => q.mw >= TRIP.lossLook && q.start > s.t - 3 * HOUR).reduce((a, q) => a + q.mw, 0) / 1000 : null, st = C.find(c => c.id === "stop"), nt = C.find(c => c.id === "notices"), em = C.find(c => c.id === "emergency");
   const V = { freq: f0 && [f0.hz, f0.hz.toFixed(2)], spare: s.spare && [s.spare.mw / 1000, gw(s.spare.mw)], lost: big != null && [big, big ? gw(big * 1000) : "None"], demand: D != null && [D, (D < 0 ? "−" : "+") + Math.abs(D).toFixed(1) + "GW"], sent: Q && [Q.before ? Q.now / Q.before : 1, String(Q.now)],
     emergency: [0, em.level ? "LIVE" : "None"], notices: [0, nt.level ? "LIVE" : "None"], stop: !st.none && [0, st.level ? st.value.replace("Netherlands", "Dutch").replace("Nuclear", "Nuclear") : "None"] };
@@ -499,7 +528,7 @@ function read(type, raw, t) {
   if (T.includes("IT SYSTEMS")) return !/\bun-?planned\b/i.test(text) && /\bplanned\b|completed|cancelled/i.test(text) ? null : n("it", "note", "Computer problem at NESO", "This doesn't look like planned work.");
   const body = text.replace(/^.*?Nature of Notification:?\s*/i, "").replace(/^From ?:.*?(Control Centre|System Operator)\s*/i, "").trim() || text;
   if (/portal|website|web ?page|\bAPI\b/i.test(body)) return n("web", "web", "A data page isn't working", "Some figures are hard to view online. It's about a website, not the power supply.");
-  return n("other", "note", "Unfamiliar notice", `Grid Watch doesn't recognise this one. It starts: ${body.slice(0, 150)}${body.length > 150 ? "…" : ""}`);
+  return n("other", "note", "Unfamiliar notice", `Grid Canary doesn't recognise this one. It starts: ${body.slice(0, 150)}${body.length > 150 ? "…" : ""}`);
 }
 // A margin notice is over once its hours pass, or when a later message cancels those hours
 const stoodDown = (n, all, T) => all.some(c => c.kind === "margin" && c.off && c.t > n.t && c.t <= T && (!c.until || !n.until || (c.from < n.until && n.from < c.until)));
@@ -581,16 +610,18 @@ function board(s) {
   const title = !fresh ? (s.mode === "lost" ? "No live signal" : "Connecting…") : ["Nothing flagged", "Worth a look", "Check now"][top];
   dress(s, C, fresh, top, title, !fresh ? "The feed is down" : top ? `${on.length} of ${C.length} checks lit` : `${C.length - waiting} of ${C.length} checks clear`);
   $("alerts").hidden = !on.length;
-  put("why", !fresh ? `Grid Watch can't flag anything until the feed is back. Readings below are from ${dm(s.t)}, ${hm(s.t)}.` : top ? `${on.length} of ${C.length} checks lit. What was seen, and what to ask, is just below.` : `${C.length - waiting} of ${C.length} checks clear.${waiting && s.mode === "live" ? ` ${waiting} still loading.` : ""}`);
+  put("why", !fresh ? `Grid Canary can't flag anything until the feed is back. Readings below are from ${dm(s.t)}, ${hm(s.t)}.` : top ? `${on.length} of ${C.length} checks lit. What was seen, and what to ask, is just below.` : `${C.length - waiting} of ${C.length} checks clear.${waiting && s.mode === "live" ? ` ${waiting} still loading.` : ""}`);
   put("flags", on.map(c => `<li class="lv${c.level}"><h3><time>${hm(c.since)}</time>${esc(c.head)}</h3><p>${esc(c.say)}</p><p class="ask">Ask: ${esc(c.ask)}</p></li>`).join(""));
   put("board", C.map(c => `<li id="c-${c.id}" class="${c.none ? "none" : fresh ? "lv" + c.level : ""}"><div class="top"><h3>${c.name}</h3><span class="tag">${c.none ? "No data" : !fresh ? "Not live" : ["Clear", "Worth a look", "Check now"][c.level]}</span></div><p class="big">${esc(c.value)}</p><p class="rule">${c.rule}</p><p class="prov">${plateText(s, c.src[0], "", c.src[1], "").replace("<b></b>", "")}</p></li>`).join(""));
-  document.title = top ? `${top === 2 ? "🔴 Check now" : "🟠 Worth a look"}: Grid Watch` : "Grid Watch";
+  document.title = top ? `${top === 2 ? "🔴 Check now" : "🟠 Worth a look"}: Grid Canary` : "Grid Canary";
   // Ring once for each new flag, and again if it gets worse
-  const ids = new Set(on.map(c => c.id + c.level)); if (s.mode === "live") { const news = seen && on.filter(c => !seen.has(c.id + c.level)); seen = ids; if (news?.length) ring(news[0]); }
+  const ids = new Set(on.map(c => c.id + c.level)); if (s.mode === "live") { if (sound && seen?.size && !ids.size) sing(); const news = seen && on.filter(c => !seen.has(c.id + c.level)); seen = ids; if (news?.length) ring(news[0]); }
 }
 let sound = false, audio;
 function ding(n) { for (let i = 0; i < n; i++) for (const [f, v] of [[880, .22], [1320, .09]]) { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .55; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + 1.1); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.2); } }
-function ring(c) { if (!sound) return; try { audio.resume(); ding(c.level + 1); } catch {} try { if (Notification.permission === "granted") new Notification(`Grid Watch: ${c.head}`, { body: c.say, tag: c.id }); } catch {} }
+function sing() { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); let t = audio.currentTime + .05;
+  for (const [n, lo, hi, d] of [[3, 3300, 4300, .11], [8, 4500, 3600, .055], [2, 3000, 4700, .16], [10, 3900, 4400, .045]]) { for (let i = 0; i < n; i++, t += d * 1.15) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.setValueAtTime(lo, t); o.frequency.exponentialRampToValueAtTime(hi, t + d * .8); g.gain.setValueAtTime(.0005, t); g.gain.exponentialRampToValueAtTime(.07, t + d * .3); g.gain.exponentialRampToValueAtTime(.0005, t + d * .95); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + d); } t += .09; } } catch {} }
+function ring(c) { if (!sound) return; try { audio.resume(); ding(c.level + 1); } catch {} try { if (Notification.permission === "granted") new Notification(`Grid Canary: ${c.head}`, { body: c.say, tag: c.id }); } catch {} }
 function paint(s) {
   const f = s.freq.at(-1)?.hz;
   if (f != null) {
@@ -620,7 +651,7 @@ function plateText(s, name, kind, who, every) {
 }
 function plates(s) {
   put("s-freq", plateText(s, "freq", "Measured", "By NESO, through Elexon.", "Every 15 seconds."));
-  put("s-map", plateText(s, "mix", "Measured", "By NESO, through Elexon. Grid Watch adds up the cables for each country.", "Every 5 minutes."));
+  put("s-map", plateText(s, "mix", "Measured", "By NESO, through Elexon. Grid Canary adds up the cables for each country.", "Every 5 minutes."));
   put("s-mix", plateText(s, "mix", "Measured", "All but solar: by NESO, through Elexon.", "Every 5 minutes.") + "<br>" + plateText(s, "solar", "Estimate", "Solar: by Sheffield Solar.", "Every half hour."));
   put("s-log", plateText(s, "notices", "Published", "By NESO, through Elexon.", "As NESO posts them."));
 }
@@ -679,7 +710,8 @@ async function run(name) {
 
 /* ---------- Replay of 23 June 2026 ---------- */
 $("stage").innerHTML = buildScene();
-for (const id of ["bell", "play"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $(id).onclick(); } });
+$("bird").onclick = () => { if ($("scene").dataset.state === "0") sing(); }; // tap it for a song, if it has one
+for (const id of ["bell", "play", "bird"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $(id).onclick(); } });
 let at = 0, timer = 0; const LAST = 254;
 function show(i) {
   at = i; const t = JUNE.start + i * MIN + 3e4, H = JUNE.mix.filter(q => q.t <= t), m = H.at(-1), by = {};

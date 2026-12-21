@@ -1,5 +1,5 @@
 /*
-  GRID WATCH ALERTS
+  GRID CANARY ALERTS
   Every minute: read the live feeds, run the same eight checks as the web page,
   and push anything new to your phone. Also keeps a record of every NESO notice
   and every flag, so the triggers can be tuned later.
@@ -10,6 +10,7 @@ import { MIN, HOUR, DAY, hm, dm, ymd, iso, read, runChecks } from "./rules.js";
 
 const API = "https://data.elexon.co.uk/bmrs/api/v1";
 const PAGE = "https://padtrk.github.io/GridWatch/";
+const NAME = "Grid Canary"; // a change here sends one "is on" message, which proves the new version can still reach your phone
 const QUIET = 30 * MIN; // a check must stay clear this long before it can ring again at the same level
 
 // Cloudflare wakes this every minute, and hands the job to the one Watch below, which has the memory
@@ -42,10 +43,10 @@ async function tick(env, T) {
   // The two that matter most go every minute. The rest take turns, which keeps each run small.
   const due = ["freq", "notices", ...[["spare", "demand"], ["mix"], ["lost"], ["sent"], ["lost"]][Math.floor(T / MIN) % 5]];
   for (const name of due) {
-    try { await FEEDS[name](s, T, st, db, work); got[name] = T; if (bad[name]) { if (bad[name].told) push(work, T, 2, "eyes", `Grid Watch can see ${LABEL[name]} again`, `It was out from ${hm(bad[name].since)} to ${hm(T)}. Check the page for anything missed.`); delete bad[name]; } }
+    try { await FEEDS[name](s, T, st, db, work); got[name] = T; if (bad[name]) { if (bad[name].told) push(work, T, 2, "eyes", `Grid Canary can see ${LABEL[name]} again`, `It was out from ${hm(bad[name].since)} to ${hm(T)}. Check the page for anything missed.`); delete bad[name]; } }
     catch (e) {
       console.log(name, e.message); const b = bad[name] ||= { since: T };
-      if (!b.told && T - b.since >= (name === "freq" || name === "notices" ? 10 * MIN : HOUR)) { b.told = 1; push(work, T, 4, "see_no_evil", `Grid Watch can't see ${LABEL[name]}`, `That feed has failed since ${hm(b.since)}. Silence doesn't mean all is well until it's back.`); }
+      if (!b.told && T - b.since >= (name === "freq" || name === "notices" ? 10 * MIN : HOUR)) { b.told = 1; push(work, T, 4, "see_no_evil", `Grid Canary can't see ${LABEL[name]}`, `That feed has failed since ${hm(b.since)}. Silence doesn't mean all is well until it's back.`); }
     }
   }
   // Never judge on stale figures
@@ -69,7 +70,7 @@ async function tick(env, T) {
     push(work, T, c.level === 2 ? 5 : 3, c.level === 2 ? "rotating_light" : "warning", `${c.level === 2 ? "Check now" : "Worth a look"}: ${c.head}`, `${c.say}\n\nAsk NESO: ${c.ask}\n\nSeen ${hm(T)}. ${c.src[1]}`);
     work.push(["INSERT INTO flags (at, name, level, head, say) VALUES (?,?,?,?,?)", iso(T), c.name, c.level === 2 ? "check now" : "worth a look", c.head, c.say]);
   }
-  if (!st.started) { st.started = T; push(work, T, 3, "white_check_mark", "Grid Watch is on", "Your phone will buzz if one of the eight checks lights up. All eight are running within five minutes."); }
+  if (st.name !== NAME) { st.name = NAME; st.started ||= T; push(work, T, 3, "white_check_mark", "Grid Canary is on", "Your phone will buzz if one of the eight checks lights up. All eight are running within five minutes."); }
   st.last = T;
   work.push(["INSERT OR REPLACE INTO state (key, value) VALUES ('all', ?)", JSON.stringify(st)]);
   db.together(work); // all or nothing, so a flag is never marked as seen without its alert
@@ -127,8 +128,12 @@ async function send(env, T) {
   if (!results.length || !env.NTFY_TOPIC) return;
   for (const a of results) {
     const late = Math.round((T - a.at) / MIN);
-    const r = await fetch("https://ntfy.sh/", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", ...(env.NTFY_TOKEN && { Authorization: `Bearer ${env.NTFY_TOKEN.trim()}` }) }, body: JSON.stringify({ topic: env.NTFY_TOPIC.trim(), title: late >= 5 ? `[${late} min late] ${a.title}` : a.title, message: a.body, priority: a.priority, tags: [a.tag], click: PAGE }) }).catch(e => ({ ok: false, status: e.message }));
-    env.DB.run("INSERT OR REPLACE INTO state (key, value) VALUES ('ntfy', ?)", r.ok ? "ok" : `${hm(T)}: ntfy answered ${r.status}`);
+    const body = JSON.stringify({ topic: env.NTFY_TOPIC.trim(), title: late >= 5 ? `[${late} min late] ${a.title}` : a.title, message: a.body, priority: a.priority, tags: [a.tag], click: PAGE });
+    const post = token => fetch("https://ntfy.sh/", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) }, body }).catch(e => ({ ok: false, status: e.message }));
+    let r = await post(env.NTFY_TOKEN?.trim()), note = "ok";
+    if (env.NTFY_TOKEN && (r.status === 401 || r.status === 403)) { const again = await post(); if (again.ok) { r = again; note = "token"; } } // a bad token must not stop an alert
+    if (!r.ok) { note = `${hm(T)}: ntfy answered ${r.status}`; console.log("Alert not sent.", note); }
+    env.DB.run("INSERT OR REPLACE INTO state (key, value) VALUES ('ntfy', ?)", note);
     if (!r.ok) return; // stays in the queue and is tried again next minute
     env.DB.run("UPDATE outbox SET sent = ? WHERE id = ?", T, a.id);
   }
@@ -139,9 +144,11 @@ const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 async function status(env) {
   const db = env.DB, st = load(db), T = Date.now(), ntfy = db.run("SELECT value FROM state WHERE key = 'ntfy'")[0]?.value, results = db.run("SELECT * FROM flags ORDER BY at DESC LIMIT 25"), ago = st.last ? Math.round((T - st.last) / MIN) : null, bad = [];
   if (ago == null) bad.push("It hasn't looked at the grid yet. Give it two minutes."); else if (ago > 5) bad.push(`It last looked ${ago} minutes ago. It should look every minute.`);
-  if (!env.NTFY_TOPIC) bad.push("NTFY_TOPIC is missing, so it can't reach your phone."); if (!env.NTFY_TOKEN) bad.push("NTFY_TOKEN is missing. Alerts may be refused without it."); if (ntfy && ntfy !== "ok") bad.push(`The last alert didn't send. ${ntfy}.`);
+  if (!env.NTFY_TOPIC) bad.push("NTFY_TOPIC is missing, so it can't reach your phone."); if (!env.NTFY_TOKEN) bad.push("NTFY_TOKEN is missing. Alerts may be refused without it."); if (ntfy === "token") bad.push("Alerts are getting through, but ntfy refuses the token. Make a new one and replace NTFY_TOKEN."); else if (ntfy && ntfy !== "ok") bad.push(`The last alert didn't send. ${ntfy}.`);
+  if (env.NTFY_TOPIC && !/^[\w-]{1,64}$/.test(env.NTFY_TOPIC.trim())) bad.push("NTFY_TOPIC isn't a valid channel name. It should be the name alone, with no web address or spaces.");
+  const waiting = db.run("SELECT COUNT(*) AS n FROM outbox WHERE sent = 0")[0].n, lastSent = db.run("SELECT MAX(sent) AS t FROM outbox")[0].t;
   for (const [k, b] of Object.entries(st.bad || {})) bad.push(`It can't read ${LABEL[k]} (since ${hm(b.since)}).`);
-  return new Response(`<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="60"><title>Grid Watch alerts</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:40rem;margin:0 auto;padding:28px 18px 60px;background:#15181a;color:#f1ece0}a{color:#ecd091}h1{margin:0 0 6px;color:#ecd091;font-size:1.6rem}h2{font-size:1.15rem;margin:32px 0 6px}.ok{color:#9fe0a9}.bad{color:#ff9c8a}ul{list-style:none;padding:0;margin:0}li{border-top:1px solid #4d4027;padding:12px 0}small{color:#b9b6ac}</style><h1>Grid Watch alerts</h1>${bad.length ? bad.map(b => `<p class="bad">${esc(b)}</p>`).join("") : `<p class="ok">Working. Last looked ${ago ? ago + " min" : "under a minute"} ago.</p>`}<p><a href="${PAGE}">Open the control room</a></p><h2>What it has flagged</h2><ul>${results.map(f => `<li><strong>${esc(f.head)}</strong><br><small>${dm(Date.parse(f.at))}, ${hm(Date.parse(f.at))}. ${esc(f.name)}, ${esc(f.level)}.</small></li>`).join("") || "<li>Nothing yet.</li>"}</ul><h2>The record</h2><p><a href="/flags.csv">Every flag</a> · <a href="/notices.csv">Every NESO notice</a></p><small>Contains BMRS data © Elexon Limited copyright and database right.</small>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(`<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="60"><title>Grid Canary alerts</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:40rem;margin:0 auto;padding:28px 18px 60px;background:#15181a;color:#f1ece0}a{color:#ecd091}h1{margin:0 0 6px;color:#ecd091;font-size:1.6rem}h2{font-size:1.15rem;margin:32px 0 6px}.ok{color:#9fe0a9}.bad{color:#ff9c8a}ul{list-style:none;padding:0;margin:0}li{border-top:1px solid #4d4027;padding:12px 0}small{color:#b9b6ac}</style><h1>Grid Canary alerts</h1>${bad.length ? bad.map(b => `<p class="bad">${esc(b)}</p>`).join("") : `<p class="ok">Working. Last looked ${ago ? ago + " min" : "under a minute"} ago.</p>`}<p>${lastSent ? `Last message sent ${dm(lastSent)}, ${hm(lastSent)}` : "No message sent yet"}${env.NTFY_TOPIC ? `, to the channel ending "${esc(env.NTFY_TOPIC.trim().slice(-2))}"` : ""}. ${waiting} waiting.</p><p><a href="${PAGE}">Open the control room</a></p><h2>What it has flagged</h2><ul>${results.map(f => `<li><strong>${esc(f.head)}</strong><br><small>${dm(Date.parse(f.at))}, ${hm(Date.parse(f.at))}. ${esc(f.name)}, ${esc(f.level)}.</small></li>`).join("") || "<li>Nothing yet.</li>"}</ul><h2>The record</h2><p><a href="/flags.csv">Every flag</a> · <a href="/notices.csv">Every NESO notice</a></p><small>Contains BMRS data © Elexon Limited copyright and database right.</small>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 async function csv(db, sql, head, name) {
   const results = db.run(sql), cell = v => { const t = String(v ?? ""); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };

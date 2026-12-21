@@ -1,4 +1,4 @@
-# Grid Watch phone alerts
+# Grid Canary phone alerts
 
 A small program that checks Britain's grid every minute and buzzes your phone through [ntfy](https://ntfy.sh).
 It uses the same eight checks as the web page. It runs on Cloudflare, not GitHub.

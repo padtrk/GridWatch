@@ -28,7 +28,7 @@ function read(type, raw, t) {
   if (T.includes("IT SYSTEMS")) return !/\bun-?planned\b/i.test(text) && /\bplanned\b|completed|cancelled/i.test(text) ? null : n("it", "note", "Computer problem at NESO", "This doesn't look like planned work.");
   const body = text.replace(/^.*?Nature of Notification:?\s*/i, "").replace(/^From ?:.*?(Control Centre|System Operator)\s*/i, "").trim() || text;
   if (/portal|website|web ?page|\bAPI\b/i.test(body)) return n("web", "web", "A data page isn't working", "Some figures are hard to view online. It's about a website, not the power supply.");
-  return n("other", "note", "Unfamiliar notice", `Grid Watch doesn't recognise this one. It starts: ${body.slice(0, 150)}${body.length > 150 ? "…" : ""}`);
+  return n("other", "note", "Unfamiliar notice", `Grid Canary doesn't recognise this one. It starts: ${body.slice(0, 150)}${body.length > 150 ? "…" : ""}`);
 }
 // A margin notice is over once its hours pass, or when a later message cancels those hours
 const stoodDown = (n, all, T) => all.some(c => c.kind === "margin" && c.off && c.t > n.t && c.t <= T && (!c.until || !n.until || (c.from < n.until && n.from < c.until)));
