@@ -11,6 +11,7 @@ import { MIN, HOUR, DAY, hm, dm, ymd, iso, read, runChecks } from "./rules.js";
 const API = "https://data.elexon.co.uk/bmrs/api/v1";
 const PAGE = "https://padtrk.github.io/GridWatch/";
 const NAME = "Grid Canary"; // a change here sends one "is on" message, which proves the new version can still reach your phone
+const TEST = 1; // add 1 to send a test message to your phone, by the same route as a real alert
 const QUIET = 30 * MIN; // a check must stay clear this long before it can ring again at the same level
 
 // Cloudflare wakes this every minute, and hands the job to the one Watch below, which has the memory
@@ -71,6 +72,8 @@ async function tick(env, T) {
     work.push(["INSERT INTO flags (at, name, level, head, say) VALUES (?,?,?,?,?)", iso(T), c.name, c.level === 2 ? "check now" : "worth a look", c.head, c.say]);
   }
   if (st.name !== NAME) { st.name = NAME; st.started ||= T; push(work, T, 3, "white_check_mark", "Grid Canary is on", "Your phone will buzz if one of the eight checks lights up. All eight are running within five minutes."); }
+  else if (st.test !== TEST) push(work, T, 5, "test_tube", "Test from Grid Canary", "This came from the Worker, the same way a real alert will. If your phone buzzed, it works.");
+  st.test = TEST;
   st.last = T;
   work.push(["INSERT OR REPLACE INTO state (key, value) VALUES ('all', ?)", JSON.stringify(st)]);
   db.together(work); // all or nothing, so a flag is never marked as seen without its alert
