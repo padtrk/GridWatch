@@ -1,0 +1,87 @@
+// GENERATED from index.html, so your phone and the page always agree.
+// Change a trigger in the page first, then ask Claude to bring this file into line.
+const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+const MAP = { cables: { INTFR: { c: "France" }, INTELEC: { c: "France" }, INTIFA2: { c: "France" }, INTNED: { c: "Netherlands" }, INTNEM: { c: "Belgium" }, INTNSL: { c: "Norway" }, INTVKL: { c: "Denmark" }, INTIRL: { c: "Ireland" }, INTEW: { c: "Ireland" }, INTGRNL: { c: "Ireland" } } };
+const fmt = o => { const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hourCycle: "h23", ...o }); return t => f.format(t); };
+const hm = fmt({ hour: "2-digit", minute: "2-digit" }), hms = fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit" }), dm = fmt({ day: "numeric", month: "short" });
+const ymd = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(t);
+const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
+const gw = mw => Math.abs(mw) >= 950 ? (Math.abs(mw) / 1000).toFixed(1) + "GW" : Math.round(Math.abs(mw)) + "MW";
+// NESO's labels are unreliable, so this goes by the wording.
+function london(d, m, y, h, mi) { const u = Date.UTC(y, m - 1, d, h, mi), p = hm(u).split(":"); let off = (p[0] * 60 + +p[1]) - (h * 60 + +mi); if (off < -720) off += 1440; return u - off * MIN; }
+const day = fmt({ weekday: "long", day: "numeric", month: "long" });
+// 1,000MW is roughly one large power station
+const size = mw => mw < 700 ? "less than one large power station" : mw < 1500 ? "about one large power station" : `about ${Math.round(mw / 1000)} large power stations`;
+function read(type, raw, t) {
+  const text = String(raw || "").replace(/\\r|\\n|[\r\n]+/g, " ").replace(/\s+/g, " ").trim(), T = String(type || "").toUpperCase();
+  const off = /notification cancellation|(has|have|was|is|been) cancelled/i.test(text);
+  let from = 0, until = 0, q;
+  if (q = text.match(/from (\d\d):(\d\d) ?hrs to (\d\d):(\d\d) ?hrs on \w+ (\d\d)\/(\d\d)\/(\d{4})/i)) { from = london(q[5], q[6], q[7], q[1], q[2]); until = london(q[5], q[6], q[7], q[3], q[4]); if (until <= from) until += DAY; }
+  else if (q = text.match(/\bto (\d\d):(\d\d) (\d\d)\/(\d\d)\/(\d{4})/i)) until = london(q[3], q[4], q[5], q[1], q[2]);
+  const n = (kind, tag, title, plain, more) => ({ t, kind, tag, title, plain, off, from, until, raw: text, ...more });
+  if (T.includes("SO-SO")) return null;
+  if (T.includes("MARGIN NOTICE")) { const m = text.match(/shortfall[^0-9]{0,40}([\d,]+)\s*MW/i), mw = m ? +m[1].replace(/,/g, "") : 0; return n("margin", off ? "over" : "tight", off ? "Margin notice cancelled" : "Margin notice" + (mw ? `: ${mw.toLocaleString("en-GB")}MW short` : ""), "", { mw }); }
+  if (/DEMAND|DISCONNECT|HIGH RISK|SYSTEM DISTURBANCE|BLACK START|RESTORATION/.test(T)) return n("demand", "serious", (off ? "Cancelled: " : "") + type, "Rare. It can mean some power may be cut. Read NESO's words.");
+  if (/emergency instruction/i.test(text)) { const who = /BRITNED/i.test(text) ? "the BritNed cable to the Netherlands" : "a cable or power station"; return off ? n("order", "over", "Emergency order cancelled", `NESO has lifted its order to ${who}.`) : n("order", "serious", "Emergency order issued", `NESO ordered ${who} to change what it was doing, to protect the grid.`); }
+  if (/emergency assistance/i.test(text)) return /requesting party (was|is) (NESO|National Energy)/i.test(text) ? n("help", "serious", "Britain asked a neighbour for emergency power", "NESO called for help over an undersea cable. It doesn't say which country.") : n("neighbour", "note", "A neighbour asked Britain for emergency help", "Another country's grid needed help over an undersea cable. The strain was at their end.");
+  if (/discontinue|emergency return to service/i.test(text)) return n("recall", "note", "Network equipment called back early", "Something was switched off, and NESO wants it back on fast. It doesn't say where or why.");
+  if (T.includes("IT SYSTEMS")) return !/\bun-?planned\b/i.test(text) && /\bplanned\b|completed|cancelled/i.test(text) ? null : n("it", "note", "Computer problem at NESO", "This doesn't look like planned work.");
+  const body = text.replace(/^.*?Nature of Notification:?\s*/i, "").replace(/^From ?:.*?(Control Centre|System Operator)\s*/i, "").trim() || text;
+  if (/portal|website|web ?page|\bAPI\b/i.test(body)) return n("web", "web", "A data page isn't working", "Some figures are hard to view online. It's about a website, not the power supply.");
+  return n("other", "note", "Unfamiliar notice", `Grid Watch doesn't recognise this one. It starts: ${body.slice(0, 150)}${body.length > 150 ? "…" : ""}`);
+}
+// A margin notice is over once its hours pass, or when a later message cancels those hours
+const stoodDown = (n, all, T) => all.some(c => c.kind === "margin" && c.off && c.t > n.t && c.t <= T && (!c.until || !n.until || (c.from < n.until && n.from < c.until)));
+const marginLive = (all, T) => all.filter(n => n.kind === "margin" && !n.off && n.t <= T && (n.until || n.t + DAY) > T && !stoodDown(n, all, T)).sort((a, b) => b.t - a.t)[0];
+
+const TRIP = { low: 49.7, high: 50.3, legalLow: 49.5, legalHigh: 50.5, spareLook: 6000, spareNow: 5000, lossLook: 500, lossNow: 1000, stop: 400, demand: 2000, sentShare: .3 };
+function runChecks(s) {
+  const T = s.t, out = [], none = v => v == null ? { value: s.mode === "replay" ? "Not in the replay" : "Not loaded yet", none: true } : {};
+  const add = (id, name, rule, src, res) => out.push({ id, name, rule, src, level: 0, ...res });
+  // A cancellation clears earlier notices of the same kind
+  const live = (kind, hours) => { const a = s.notices.filter(n => n.kind === kind && n.t <= T).sort((p, q) => q.t - p.t)[0]; return a && !a.off && T < (a.until || a.t + hours * HOUR) ? a : null; };
+
+  // 1. Frequency: any reading outside the band, and louder if it lasts a minute
+  const runs = []; let was = false;
+  for (const p of s.freq) { const o = p.hz < TRIP.low || p.hz > TRIP.high; if (o) { const q = runs.at(-1); if (was) { q.to = p.t; if (Math.abs(p.hz - 50) > Math.abs(q.worst - 50)) q.worst = p.hz; } else runs.push({ from: p.t, to: p.t, worst: p.hz }); } was = o; }
+  const near = runs.filter(q => q.to > T - 30 * MIN), hot = q => q.to - q.from >= MIN || q.worst < TRIP.legalLow || q.worst > TRIP.legalHigh, bad = near.findLast(hot) || near.at(-1), cur = s.freq.at(-1);
+  add("freq", "Frequency", `Lights below ${TRIP.low} or above ${TRIP.high}. Red if it lasts a minute.`, ["freq", "Measured by NESO, through Elexon."], cur ? { value: `${cur.hz.toFixed(2)}Hz`, ...(bad && { level: hot(bad) ? 2 : 1, since: bad.from,
+    head: `Frequency ${bad.worst < 50 ? "fell to" : "rose to"} ${((bad.worst < 50 ? Math.floor : Math.ceil)(+(bad.worst * 100).toFixed(1)) / 100).toFixed(2)}Hz`, say: bad.worst < 50 ? "Demand got ahead of supply. A big power station or cable may have dropped out." : "Supply got ahead of demand. A big user or an export cable may have dropped out.", ask: "What dropped out, and what backup was used?" }) } : none());
+
+  // 2. Emergency notices
+  const ems = [live("demand", 6), live("order", 3), live("help", 3)].filter(Boolean).sort((a, b) => b.t - a.t), em = ems[0]; // newest first
+  add("emergency", "Emergency notices", "Lights when NESO posts an emergency order, a call for help or a demand warning.", ["notices", "Published by NESO, through Elexon."], { value: em ? `${ems.length} live` : "None live", ...(em && { level: 2, since: em.t, head: em.title, say: ems.length > 1 ? "Also live: " + ems.filter(n => n !== em).map(n => n.title.toLowerCase()).join(", ") + "." : em.plain, ask: "What was ordered, why, and are any customers at risk?" }) });
+
+  // 3. Spare supply forecast
+  const sp = s.spare;
+  add("spare", "Spare supply forecast", `Lights under ${TRIP.spareLook / 1000}GW at any point in the next 24 hours. Red under ${TRIP.spareNow / 1000}GW.`, ["spare", "Forecast by NESO, through Elexon."], sp ? { value: `${gw(sp.mw)} at ${hm(sp.t)}`, ...(sp.mw < TRIP.spareLook && { level: sp.mw < TRIP.spareNow ? 2 : 1, since: sp.pub, head: `Spare supply forecast down to ${gw(sp.mw)} at ${hm(sp.t)}`, say: "NESO's own forecast shows a thin cushion." + (s.mode === "replay" ? "" : " On 23 June 2026 this showed up well before any public notice."), ask: "What is it doing to raise the margin, and does it expect to issue a notice?" }) } : none(sp));
+
+  // 4. Unplanned losses reported by the companies themselves
+  const L = s.lost && s.lost.filter(q => q.mw >= TRIP.lossLook && q.start > T - 3 * HOUR && q.start <= T + 5 * MIN).sort((a, b) => b.start - a.start), sum = L ? L.reduce((a, q) => a + q.mw, 0) : 0;
+  const pair = L && L.some((q, i) => L[i + 1] && q.start - L[i + 1].start < 30 * MIN);
+  add("lost", "Unplanned losses", `Lights when a source of ${TRIP.lossLook}MW or more fails. Red at ${TRIP.lossNow}MW, or if two go within half an hour.`, ["lost", "Reported by the owners, through Elexon."], L ? { value: L.length ? `${gw(sum)} lost` : "None that big", ...(L.length && { level: pair || L[0].mw >= TRIP.lossNow ? 2 : 1, since: L[0].start, head: `${L.length > 1 ? L.length + " sources" : L[0].unit} lost, ${gw(sum)}`, say: `${L.slice(0, 4).map(q => `${q.unit} (${q.fuel}, ${gw(q.mw)}, from ${hm(q.start)})`).join(", ")}.${pair ? " Two going so close together is rare and harder to cover." : ""}`, ask: "What failed, and how is NESO covering it?" }) } : none(null));
+
+  // 5. A cable or the nuclear fleet stops suddenly
+  let ev = null; const H = s.hist || [];
+  for (let j = 1; j < H.length; j++) for (const k of [...Object.keys(MAP.cables), "NUCLEAR"]) for (let i = j - 1; i >= 0 && H[j].t - H[i].t <= 15.5 * MIN; i--) {
+    const a = H[i].v[k] || 0, b = H[j].v[k] || 0, drop = Math.abs(a) - Math.abs(b);
+    if (drop >= TRIP.stop && (k === "NUCLEAR" || (Math.abs(b) < .25 * Math.abs(a) && a * b >= 0)) && H[j].t > T - HOUR) { if (!ev || ev.k !== k) ev = { k, a, b, t: H[j].t }; break; } }
+  const who = ev && (ev.k === "NUCLEAR" ? "Nuclear output" : `A cable to ${MAP.cables[ev.k].c.replace("Neth", "the Neth")}`);
+  add("stop", "Sudden stops", `Lights when a cable, or nuclear output, drops by ${TRIP.stop}MW or more in 15 minutes.`, ["mix", "Measured by NESO, through Elexon."], H.length > 1 ? { value: ev ? (ev.k === "NUCLEAR" ? "Nuclear" : MAP.cables[ev.k].c) : "None this hour", ...(ev && { level: 1, since: ev.t, head: `${who} dropped from ${gw(ev.a)} to ${Math.abs(ev.b) < 1 ? "nothing" : gw(ev.b)}`, say: "This can be a fault or an emergency order. It can also be a planned change.", ask: "Was this planned?" }) } : none(null));
+
+  // 6. Other notices
+  const o = [marginLive(s.notices, T), live("neighbour", 3), live("recall", 12), live("it", 6), live("other", 3)].filter(Boolean).sort((a, b) => b.t - a.t);
+  add("notices", "Other notices", "Lights for a margin notice, equipment called back early, a system problem or anything unfamiliar.", ["notices", "Published by NESO, through Elexon."], { value: o.length ? `${o.length} live` : "None live", ...(o.length && { level: 1, since: o[0].t, head: o[0].title, say: o.length > 1 ? "Also live: " + o.slice(1).map(n => n.title.toLowerCase()).join(", ") + "." : o[0].plain || `NESO wants a thicker safety cushion${o[0].mw ? `, ${size(o[0].mw)}` : ""}. Common, and usually passes.`, ask: "What is behind it, and does NESO expect to withdraw it?" }) });
+
+  // 7. Demand against forecast
+  const d = s.demand, miss = d ? d.actual - d.forecast : 0, big = Math.abs(miss) >= TRIP.demand;
+  add("demand", "Demand surprise", `Lights when demand is ${TRIP.demand / 1000}GW or more off the day-ahead forecast.`, ["demand", "Worked out from NESO's figures, through Elexon."], d ? { value: `${gw(miss)} ${miss >= 0 ? "over" : "under"}`, ...(big && { level: 1, since: d.t, head: `Demand is ${gw(miss)} ${miss >= 0 ? "above" : "below"} forecast`, say: "A gap this size means the control room is working with a plan that no longer fits.", ask: "What is driving the gap?" }) } : none(null));
+
+  // 8. Control room instructions drying up
+  const q = s.sent, dry = q && !q.late && q.before >= 100 && q.now < q.before * TRIP.sentShare;
+  add("sent", "Control room instructions", `Lights if they fall below ${TRIP.sentShare * 100}% of the rate in the hour before.`, ["sent", "Counted from NESO's record, through Elexon."], q ? { value: q.late ? "Running late" : `${q.now} in half an hour`, ...(dry && { level: 1, since: q.t, head: `Control room instructions fell from ${q.before} to ${q.now} per half hour`, say: "This can happen on a calm grid. It can also mean the system that sends them has a problem.", ask: "Are its control room systems working normally?" }) } : none(null));
+  return out;
+}
+
+
+export { MIN, HOUR, DAY, hm, dm, ymd, iso, gw, read, runChecks, TRIP };

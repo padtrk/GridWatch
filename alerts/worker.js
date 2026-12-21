@@ -1,0 +1,158 @@
+/*
+  GRID WATCH ALERTS
+  Every minute: read the live feeds, run the same eight checks as the web page,
+  and push anything new to your phone. Also keeps a record of every NESO notice
+  and every flag, so the triggers can be tuned later.
+  Contains BMRS data (c) Elexon Limited copyright and database right.
+*/
+import { DurableObject } from "cloudflare:workers";
+import { MIN, HOUR, DAY, hm, dm, ymd, iso, read, runChecks } from "./rules.js";
+
+const API = "https://data.elexon.co.uk/bmrs/api/v1";
+const PAGE = "https://padtrk.github.io/GridWatch/";
+const QUIET = 30 * MIN; // a check must stay clear this long before it can ring again at the same level
+
+// Cloudflare wakes this every minute, and hands the job to the one Watch below, which has the memory
+const watch = env => env.WATCH.get(env.WATCH.idFromName("grid"));
+export default {
+  async scheduled(event, env) { await watch(env).look(event.scheduledTime || Date.now()); },
+  async fetch(req, env) { return watch(env).fetch(req); }
+};
+
+export class Watch extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.env = { NTFY_TOPIC: env.NTFY_TOPIC, NTFY_TOKEN: env.NTFY_TOKEN, DB: store(ctx.storage) }; }
+  async look(T) {
+    if (this.busy) return; // the last look is still running
+    this.busy = true; try { await tick(this.env, T); } finally { this.busy = false; }
+  }
+  async fetch(req) {
+    const path = new URL(req.url).pathname, db = this.env.DB;
+    if (path === "/") return status(this.env);
+    if (path === "/notices.csv") return csv(db, "SELECT published, first_seen, type, text FROM notices ORDER BY published DESC LIMIT 20000", ["posted_utc", "first_seen_utc", "neso_label", "text"], "neso-notices");
+    if (path === "/flags.csv") return csv(db, "SELECT at, name, level, head, say FROM flags ORDER BY at DESC LIMIT 20000", ["flagged_utc", "check", "level", "headline", "detail"], "grid-watch-flags");
+    return new Response("Not found", { status: 404 });
+  }
+}
+
+/* ---------- Once a minute ---------- */
+async function tick(env, T) {
+  const db = env.DB, st = load(db), s = st.feeds ||= {}, got = st.got ||= {}, bad = st.bad ||= {}, work = [];
+  s.freq ||= []; s.notices ||= [];
+
+  // The two that matter most go every minute. The rest take turns, which keeps each run small.
+  const due = ["freq", "notices", ...[["spare", "demand"], ["mix"], ["lost"], ["sent"], ["lost"]][Math.floor(T / MIN) % 5]];
+  for (const name of due) {
+    try { await FEEDS[name](s, T, st, db, work); got[name] = T; if (bad[name]) { if (bad[name].told) push(work, T, 2, "eyes", `Grid Watch can see ${LABEL[name]} again`, `It was out from ${hm(bad[name].since)} to ${hm(T)}. Check the page for anything missed.`); delete bad[name]; } }
+    catch (e) {
+      console.log(name, e.message); const b = bad[name] ||= { since: T };
+      if (!b.told && T - b.since >= (name === "freq" || name === "notices" ? 10 * MIN : HOUR)) { b.told = 1; push(work, T, 4, "see_no_evil", `Grid Watch can't see ${LABEL[name]}`, `That feed has failed since ${hm(b.since)}. Silence doesn't mean all is well until it's back.`); }
+    }
+  }
+  // Never judge on stale figures
+  const fresh = k => got[k] && T - got[k] < HOUR;
+  const view = { t: T, mode: "live", freq: s.freq, notices: s.notices, spare: fresh("spare") ? s.spare : null, demand: fresh("demand") ? s.demand : null, hist: fresh("mix") ? s.hist : null, lost: fresh("lost") ? s.lost : null, sent: fresh("sent") ? s.sent : null };
+
+  const lit = st.lit ||= {};
+  for (const c of runChecks(view)) {
+    if (c.none) continue;
+    const was = lit[c.id];
+    if (!c.level) {
+      if (was && !was.off) { was.off = T; if (was.level === 2) push(work, T, 2, "white_check_mark", `Cleared: ${c.name}`, `Back to normal at ${hm(T)}. Now: ${c.value}.`); }
+      if (was && T - was.off >= QUIET) delete lit[c.id];
+      continue;
+    }
+    // Losses, stops and notices are separate events; the others are one continuing episode
+    const key = c.id === "notices" ? c.head.replace(/[\d,]+MW/, "") + ymd(c.since) : "", event = ["lost", "stop", "emergency", "notices"].includes(c.id);
+    const news = !was || c.level > was.level || (event && c.since > was.since && (key !== was.key || c.id !== "notices"));
+    if (!news) { delete was.off; continue; }
+    lit[c.id] = { level: c.level, key, since: c.since };
+    push(work, T, c.level === 2 ? 5 : 3, c.level === 2 ? "rotating_light" : "warning", `${c.level === 2 ? "Check now" : "Worth a look"}: ${c.head}`, `${c.say}\n\nAsk NESO: ${c.ask}\n\nSeen ${hm(T)}. ${c.src[1]}`);
+    work.push(["INSERT INTO flags (at, name, level, head, say) VALUES (?,?,?,?,?)", iso(T), c.name, c.level === 2 ? "check now" : "worth a look", c.head, c.say]);
+  }
+  if (!st.started) { st.started = T; push(work, T, 3, "white_check_mark", "Grid Watch is on", "Your phone will buzz if one of the eight checks lights up. All eight are running within five minutes."); }
+  st.last = T;
+  work.push(["INSERT OR REPLACE INTO state (key, value) VALUES ('all', ?)", JSON.stringify(st)]);
+  db.together(work); // all or nothing, so a flag is never marked as seen without its alert
+  await send(env, T);
+}
+
+/* ---------- Reading the feeds ---------- */
+const LABEL = { freq: "frequency", notices: "NESO's notices", spare: "the spare supply forecast", demand: "demand", mix: "power flows", lost: "outage reports", sent: "control room instructions" };
+async function get(path) {
+  const r = await fetch(API + path + "&format=json", { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw Error("Elexon answered " + r.status);
+  const j = await r.json(), d = Array.isArray(j) ? j : j.data; if (!Array.isArray(d)) throw Error("no data list"); return d;
+}
+const FEEDS = {
+  async freq(s, T) {
+    const last = s.freq.at(-1)?.t || 0, rows = (await get(`/datasets/FREQ?measurementDateTimeFrom=${iso(Math.max(last, T - 30 * MIN))}&measurementDateTimeTo=${iso(T + MIN)}`)).map(r => ({ t: Date.parse(r.measurementTime), hz: +r.frequency })).filter(r => r.t > last && r.hz > 45 && r.hz < 55).sort((a, b) => a.t - b.t);
+    s.freq = s.freq.concat(rows).filter(r => r.t > T - 40 * MIN); if (T - (s.freq.at(-1)?.t || 0) > 10 * MIN) throw Error("readings are old");
+  },
+  async notices(s, T, st, db, work) {
+    const rows = await get(`/datasets/SYSWARN?publishDateTimeFrom=${iso(T - (st.caught ? 2 : 14) * DAY)}&publishDateTimeTo=${iso(T + HOUR)}`), seen = new Set(st.seen || []), all = rows.map(r => ({ r, id: r.publishTime + "|" + r.warningType + "|" + String(r.warningText || "").length })), fresh = all.filter(x => !seen.has(x.id)).slice(0, 200);
+    for (const { r, id } of fresh) { work.push(["INSERT OR IGNORE INTO notices (id, published, first_seen, type, text) VALUES (?,?,?,?,?)", id, r.publishTime, iso(T), r.warningType || "", String(r.warningText || "").replace(/\\r|\\n|[\r\n]+/g, " ").replace(/\s+/g, " ").trim()]); seen.add(id); }
+    st.seen = all.map(x => x.id).filter(id => seen.has(id)); if (fresh.length < 200) st.caught = 1;
+    s.notices = rows.map(r => read(r.warningType, r.warningText, Date.parse(r.publishTime))).filter(n => n && n.t > T - 2 * DAY).map(n => ({ ...n, raw: "" }));
+  },
+  async spare(s, T) {
+    const by = {}; for (const r of await get(`/forecast/system/loss-of-load?from=${iso(T)}&to=${iso(T + DAY)}`)) if (!by[r.startTime] || r.publishTime > by[r.startTime].publishTime) by[r.startTime] = r;
+    const lo = Object.values(by).sort((a, b) => a.deratedMargin - b.deratedMargin)[0]; if (!lo) throw Error("empty"); s.spare = { t: Date.parse(lo.startTime), mw: +lo.deratedMargin, pub: Date.parse(lo.publishTime) };
+  },
+  async demand(s, T) {
+    const last = (await get(`/demand/outturn?settlementDateFrom=${ymd(T - DAY)}&settlementDateTo=${ymd(T)}`)).filter(r => r.initialDemandOutturn > 0).sort((a, b) => Date.parse(b.startTime) - Date.parse(a.startTime))[0]; if (!last) throw Error("empty");
+    const t = Date.parse(last.startTime); if (s.demand?.t === t) return; // the forecast is a big file, so read it once per half hour
+    const f = (await get(`/datasets/NDF?publishDateTimeFrom=${iso(t - 24.5 * HOUR)}&publishDateTimeTo=${iso(t - 23 * HOUR)}`)).filter(r => Date.parse(r.startTime) === t).sort((a, b) => a.publishTime < b.publishTime ? 1 : -1)[0];
+    s.demand = f ? { t, actual: +last.initialDemandOutturn, forecast: +f.demand } : null;
+  },
+  async mix(s, T) {
+    const by = {}; for (const r of await get(`/datasets/FUELINST?publishDateTimeFrom=${iso(T - 40 * MIN)}&publishDateTimeTo=${iso(T)}`)) if (r.fuelType === "NUCLEAR" || r.fuelType.startsWith("INT")) (by[r.publishTime] ||= {})[r.fuelType] = +r.generation;
+    s.hist = Object.entries(by).map(([t, v]) => ({ t: Date.parse(t), v })).sort((a, b) => a.t - b.t); if (!s.hist.length) throw Error("empty");
+  },
+  async lost(s, T, st) {
+    const R = st.reports ||= {}, ids = (await get(`/remit/list/by-publish?from=${iso(T - 3 * HOUR)}&to=${iso(T)}&latestRevisionOnly=true`)).map(r => r.id).filter(id => !R[id]).slice(0, 18);
+    await Promise.all(ids.map(async id => { const m = (await get(`/remit?messageId=${id}`))[0]; R[id] = m ? { m: m.mrid, v: m.revisionNumber, u: m.unavailabilityType === "Unplanned" && m.eventStatus === "Active" ? { unit: m.affectedUnit || m.assetId || "A source", fuel: String(m.fuelType || m.eventType || "type not given").toLowerCase(), mw: +(m.unavailableCapacity ?? m.normalCapacity - m.availableCapacity), start: Date.parse(m.eventStartTime) } : null, at: T } : { at: T }; }));
+    for (const id in R) if (T - R[id].at > 6 * HOUR) delete R[id];
+    const by = {}; for (const r of Object.values(R)) if (r.m && (!by[r.m] || r.v > by[r.m].v)) by[r.m] = r; s.lost = Object.values(by).filter(r => r.u).map(r => r.u);
+  },
+  async sent(s, T) {
+    const ids = new Map(); for (const r of await get(`/datasets/BOALF?from=${iso(T - 100 * MIN)}&to=${iso(T)}`)) ids.set(r.acceptanceNumber + r.nationalGridBmUnit, Date.parse(r.acceptanceTime)); if (!ids.size) throw Error("empty");
+    const all = [...ids.values()], n = (a, b) => all.filter(t => t > T - a * MIN && t <= T - b * MIN).length, newest = all.reduce((a, b) => Math.max(a, b), 0); s.sent = { t: T - 10 * MIN, now: n(40, 10), before: Math.round(n(100, 40) / 2), late: newest < T - 25 * MIN };
+  }
+};
+
+/* ---------- Sending ---------- */
+const push = (work, T, priority, tag, title, body) => work.push(["INSERT INTO outbox (at, priority, tag, title, body) VALUES (?,?,?,?,?)", T, priority, tag, title, body]);
+async function send(env, T) {
+  const results = env.DB.run("SELECT * FROM outbox WHERE sent = 0 ORDER BY priority DESC, id LIMIT 6");
+  if (!results.length || !env.NTFY_TOPIC) return;
+  for (const a of results) {
+    const late = Math.round((T - a.at) / MIN);
+    const r = await fetch("https://ntfy.sh/", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", ...(env.NTFY_TOKEN && { Authorization: `Bearer ${env.NTFY_TOKEN.trim()}` }) }, body: JSON.stringify({ topic: env.NTFY_TOPIC.trim(), title: late >= 5 ? `[${late} min late] ${a.title}` : a.title, message: a.body, priority: a.priority, tags: [a.tag], click: PAGE }) }).catch(e => ({ ok: false, status: e.message }));
+    env.DB.run("INSERT OR REPLACE INTO state (key, value) VALUES ('ntfy', ?)", r.ok ? "ok" : `${hm(T)}: ntfy answered ${r.status}`);
+    if (!r.ok) return; // stays in the queue and is tried again next minute
+    env.DB.run("UPDATE outbox SET sent = ? WHERE id = ?", T, a.id);
+  }
+}
+
+/* ---------- Its own small web page ---------- */
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+async function status(env) {
+  const db = env.DB, st = load(db), T = Date.now(), ntfy = db.run("SELECT value FROM state WHERE key = 'ntfy'")[0]?.value, results = db.run("SELECT * FROM flags ORDER BY at DESC LIMIT 25"), ago = st.last ? Math.round((T - st.last) / MIN) : null, bad = [];
+  if (ago == null) bad.push("It hasn't looked at the grid yet. Give it two minutes."); else if (ago > 5) bad.push(`It last looked ${ago} minutes ago. It should look every minute.`);
+  if (!env.NTFY_TOPIC) bad.push("NTFY_TOPIC is missing, so it can't reach your phone."); if (!env.NTFY_TOKEN) bad.push("NTFY_TOKEN is missing. Alerts may be refused without it."); if (ntfy && ntfy !== "ok") bad.push(`The last alert didn't send. ${ntfy}.`);
+  for (const [k, b] of Object.entries(st.bad || {})) bad.push(`It can't read ${LABEL[k]} (since ${hm(b.since)}).`);
+  return new Response(`<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="60"><title>Grid Watch alerts</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:40rem;margin:0 auto;padding:28px 18px 60px;background:#15181a;color:#f1ece0}a{color:#ecd091}h1{margin:0 0 6px;color:#ecd091;font-size:1.6rem}h2{font-size:1.15rem;margin:32px 0 6px}.ok{color:#9fe0a9}.bad{color:#ff9c8a}ul{list-style:none;padding:0;margin:0}li{border-top:1px solid #4d4027;padding:12px 0}small{color:#b9b6ac}</style><h1>Grid Watch alerts</h1>${bad.length ? bad.map(b => `<p class="bad">${esc(b)}</p>`).join("") : `<p class="ok">Working. Last looked ${ago ? ago + " min" : "under a minute"} ago.</p>`}<p><a href="${PAGE}">Open the control room</a></p><h2>What it has flagged</h2><ul>${results.map(f => `<li><strong>${esc(f.head)}</strong><br><small>${dm(Date.parse(f.at))}, ${hm(Date.parse(f.at))}. ${esc(f.name)}, ${esc(f.level)}.</small></li>`).join("") || "<li>Nothing yet.</li>"}</ul><h2>The record</h2><p><a href="/flags.csv">Every flag</a> · <a href="/notices.csv">Every NESO notice</a></p><small>Contains BMRS data © Elexon Limited copyright and database right.</small>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+async function csv(db, sql, head, name) {
+  const results = db.run(sql), cell = v => { const t = String(v ?? ""); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
+  return new Response("\ufeff" + [head, ...results.map(Object.values)].map(r => r.map(cell).join(",")).join("\r\n"), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${name}.csv"` } });
+}
+
+/* ---------- Storage (built into the Worker, nothing to set up) ---------- */
+const load = db => JSON.parse(db.run("SELECT value FROM state WHERE key = 'all'")[0]?.value || "{}");
+function store(storage) {
+  const run = (q, ...values) => storage.sql.exec(q, ...values).toArray();
+  ["state (key TEXT PRIMARY KEY, value TEXT)", "notices (id TEXT PRIMARY KEY, published TEXT, first_seen TEXT, type TEXT, text TEXT)", "flags (id INTEGER PRIMARY KEY, at TEXT, name TEXT, level TEXT, head TEXT, say TEXT)", "outbox (id INTEGER PRIMARY KEY, at INTEGER, priority INTEGER, tag TEXT, title TEXT, body TEXT, sent INTEGER DEFAULT 0)"].forEach(t => run("CREATE TABLE IF NOT EXISTS " + t));
+  run("CREATE INDEX IF NOT EXISTS unsent ON outbox (sent)");
+  return { run, together: steps => storage.transactionSync(() => steps.forEach(s => run(...s))) };
+}

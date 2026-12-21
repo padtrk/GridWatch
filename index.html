@@ -539,8 +539,8 @@ function runChecks(s) {
     head: `Frequency ${bad.worst < 50 ? "fell to" : "rose to"} ${((bad.worst < 50 ? Math.floor : Math.ceil)(+(bad.worst * 100).toFixed(1)) / 100).toFixed(2)}Hz`, say: bad.worst < 50 ? "Demand got ahead of supply. A big power station or cable may have dropped out." : "Supply got ahead of demand. A big user or an export cable may have dropped out.", ask: "What dropped out, and what backup was used?" }) } : none());
 
   // 2. Emergency notices
-  const em = live("demand", 6) || live("order", 3) || live("help", 3), ems = ["demand", "order", "help"].map(k => live(k, 3)).filter(Boolean);
-  add("emergency", "Emergency notices", "Lights when NESO posts an emergency order, a call for help or a demand warning.", ["notices", "Published by NESO, through Elexon."], { value: em ? `${ems.length || 1} live` : "None live", ...(em && { level: 2, since: em.t, head: em.title, say: ems.length > 1 ? "Also live: " + ems.filter(n => n !== em).map(n => n.title.toLowerCase()).join(", ") + "." : em.plain, ask: "What was ordered, why, and are any customers at risk?" }) });
+  const ems = [live("demand", 6), live("order", 3), live("help", 3)].filter(Boolean).sort((a, b) => b.t - a.t), em = ems[0]; // newest first
+  add("emergency", "Emergency notices", "Lights when NESO posts an emergency order, a call for help or a demand warning.", ["notices", "Published by NESO, through Elexon."], { value: em ? `${ems.length} live` : "None live", ...(em && { level: 2, since: em.t, head: em.title, say: ems.length > 1 ? "Also live: " + ems.filter(n => n !== em).map(n => n.title.toLowerCase()).join(", ") + "." : em.plain, ask: "What was ordered, why, and are any customers at risk?" }) });
 
   // 3. Spare supply forecast
   const sp = s.spare;
