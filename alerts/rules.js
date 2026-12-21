@@ -59,7 +59,7 @@ function runChecks(s) {
   // 4. Unplanned losses reported by the companies themselves
   const L = s.lost && s.lost.filter(q => q.mw >= TRIP.lossLook && q.start > T - 3 * HOUR && q.start <= T + 5 * MIN).sort((a, b) => b.start - a.start), sum = L ? L.reduce((a, q) => a + q.mw, 0) : 0;
   const pair = L && L.some((q, i) => L[i + 1] && q.start - L[i + 1].start < 30 * MIN);
-  add("lost", "Unplanned losses", `Lights when a source of ${TRIP.lossLook}MW or more fails. Red at ${TRIP.lossNow}MW, or if two go within half an hour.`, ["lost", "Reported by the owners, through Elexon."], L ? { value: L.length ? `${gw(sum)} lost` : "None that big", ...(L.length && { level: pair || L[0].mw >= TRIP.lossNow ? 2 : 1, since: L[0].start, head: `${L.length > 1 ? L.length + " sources" : L[0].unit} lost, ${gw(sum)}`, say: `${L.slice(0, 4).map(q => `${q.unit} (${q.fuel}, ${gw(q.mw)}, from ${hm(q.start)})`).join(", ")}.${pair ? " Two going so close together is rare and harder to cover." : ""}`, ask: "What failed, and how is NESO covering it?" }) } : none(null));
+  add("lost", "Unplanned losses", `Lights when a source of ${TRIP.lossLook}MW or more fails. Red at ${TRIP.lossNow}MW, or if two go within half an hour.`, ["lost", "Reported by the owners, through Elexon."], L ? { value: L.length ? `${gw(sum)} lost` : "None that big", ...(L.length && { level: pair || L[0].mw >= TRIP.lossNow ? 2 : 1, since: L[0].start, head: L.length > 1 ? `${L.length} sources lost, ${gw(sum)}` : `${station(L[0])} lost ${gw(sum)}`, say: `${L.slice(0, 4).map(q => { const n = station(q), why = reason(q.why); return `${L.length > 1 ? n + (n === q.unit ? ` (${q.fuel})` : "") + " lost " : n === q.unit ? `Type: ${q.fuel}. ` : ""}${gw(q.mw)}${q.cap > q.mw ? ` of ${gw(q.cap)}` : ""} at ${hm(q.start)}. ${why ? `The owner's reason: ${/[.!?]$/.test(why) ? why : why + "."}` : "The owner gave no reason."}${n === q.unit ? "" : ` Grid code ${q.unit}.`}`; }).join(" ")}${pair ? " Two going so close together is rare and harder to cover." : ""}`, ask: "What failed, and how is NESO covering it?" }) } : none(null));
 
   // 5. A cable or the nuclear fleet stops suddenly
   let ev = null; const H = s.hist || [];
@@ -82,6 +82,19 @@ function runChecks(s) {
   add("sent", "Control room instructions", `Lights if they fall below ${TRIP.sentShare * 100}% of the rate in the hour before.`, ["sent", "Counted from NESO's record, through Elexon."], q ? { value: q.late ? "Running late" : `${q.now} in half an hour`, ...(dry && { level: 1, since: q.t, head: `Control room instructions fell from ${q.before} to ${q.now} per half hour`, say: "This can happen on a calm grid. It can also mean the system that sends them has a problem.", ask: "Are its control room systems working normally?" }) } : none(null));
   return out;
 }
+
+// Plain names for the big stations, from the Power Station Dictionary (github.com/OSUKED/Power-Station-Dictionary).
+// Anything not listed keeps its grid code.
+const PLANT = { PEHE: "Peterhead", PEMB: "Pembroke", STAY: "Staythorpe", WBURB: "West Burton B", DIDCB: "Didcot B", CDCL: "Cottam", CARR: "Carrington", CNQPS: "Connah's Quay", COSO: "Coryton", DAMC: "Damhead Creek", GRAI: "Grain", KEAD: "Keadby", LAGA: "Langage", LBAR: "Little Barford", MEDP: "Medway", MRWD: "Marchwood", ROCK: "Rocksavage", RYHPS: "Rye House", SCCL: "Saltend", SEAB: "Seabank", SHBA: "South Humber Bank", SHOS: "Shoreham", SPLN: "Spalding", SUTB: "Sutton Bridge", SVRP: "Severn Power", EECL: "Enfield", HUMR: "Immingham", GYAR: "Great Yarmouth",
+  DRAXX: "Drax", LNMTH: "Lynemouth", HEYM: "Heysham", HRTL: "Hartlepool", TORN: "Torness", SIZB: "Sizewell B", DINO: "Dinorwig", FFES: "Ffestiniog", CRUA: "Cruachan", FOYE: "Foyers",
+  BEATO: "Beatrice", DDGNO: "Dudgeon", EAAO: "East Anglia One", GAOFO: "Galloper", GANW: "Galloper", GRGBW: "Greater Gabbard", GYMRO: "Gwynt y Môr", GYMRW: "Gwynt y Môr", HMGTO: "Humber Gateway", HOWAO: "Hornsea 1", LARYO: "London Array", LARYW: "London Array", LNCSO: "Lincs", LNCSW: "Lincs", MOWEO: "Moray East", RCBKO: "Race Bank", RMPNO: "Rampion", SGRWO: "Seagreen", SHRSO: "Sheringham Shoal", SHRSW: "Sheringham Shoal", THNTO: "Thanet", THNTW: "Thanet", TKNEW: "Triton Knoll", TKNWW: "Triton Knoll", WDNSO: "West of Duddon Sands", WDNSW: "West of Duddon Sands", WLNYO: "Walney", WLNYW: "Walney", WHILW: "Whitelee", CLDCW: "Clyde", CLDNW: "Clyde", CLDSW: "Clyde" };
+function station(q) {
+  const code = q.unit.toUpperCase().replace(/^[A-Z]_+/, ""), n = PLANT[code.replace(/-.*$/, "")] || PLANT[code.replace(/[-\d].*$/, "")], f = (q.fuel || "").toLowerCase();
+  if (!n) return q.unit;
+  return n + (/wind/.test(f) ? " wind farm" : /gas/.test(f) ? " gas power station" : /nuclear/.test(f) ? " nuclear power station" : /biomass/.test(f) ? " biomass power station" : /hydro|pumped/.test(f) ? " hydro station" : "");
+}
+// The owner's own reason, tidied up. Free text from the outage report.
+const reason = t => { t = String(t || "").replace(/\s+/g, " ").trim(); return /^(|n\/?a|none|unknown|other|not (known|applicable))\.?$/i.test(t) ? "" : t.slice(0, 120); };
 
 
 export { MIN, HOUR, DAY, hm, dm, ymd, iso, gw, read, runChecks, TRIP };
