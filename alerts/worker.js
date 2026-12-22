@@ -68,7 +68,7 @@ async function tick(env, T) {
     const news = !was || c.level > was.level || (event && c.since > was.since && (key !== was.key || c.id !== "notices"));
     if (!news) { delete was.off; continue; }
     lit[c.id] = { level: c.level, key, since: c.since };
-    push(work, T, c.level === 2 ? 5 : 3, c.level === 2 ? "rotating_light" : "warning", `${c.level === 2 ? "Check now" : "Worth a look"}: ${c.head}`, `${c.say}\n\nAsk NESO: ${c.ask}\n\nSeen ${hm(T)}. ${c.src[1]}`);
+    push(work, T, c.level === 2 ? 5 : 3, c.level === 2 ? "rotating_light" : "warning", `${c.level === 2 ? "Check now" : "Worth a look"}: ${c.head}`, `${c.say}\n\nAsk NESO: ${c.ask}${c.find ? `\n\nCheck it: ${c.find}` : ""}${c.link ? "\n" + [].concat(c.link).map(u => "Raw data: " + u).join("\n") : ""}\n\nSeen ${hm(T)}. ${c.src[1]}`);
     work.push(["INSERT INTO flags (at, name, level, head, say) VALUES (?,?,?,?,?)", iso(T), c.name, c.level === 2 ? "check now" : "worth a look", c.head, c.say]);
   }
   if (st.name !== NAME) { st.name = NAME; st.started ||= T; push(work, T, 3, "white_check_mark", "Grid Canary is on", "Your phone will buzz if one of the eight checks lights up. All eight are running within five minutes."); }
@@ -114,7 +114,7 @@ const FEEDS = {
   },
   async lost(s, T, st) {
     const R = st.reports ||= {}, ids = (await get(`/remit/list/by-publish?from=${iso(T - 3 * HOUR)}&to=${iso(T)}&latestRevisionOnly=true`)).map(r => r.id).filter(id => !R[id]).slice(0, 18);
-    await Promise.all(ids.map(async id => { const m = (await get(`/remit?messageId=${id}`))[0]; R[id] = m ? { m: m.mrid, v: m.revisionNumber, u: m.unavailabilityType === "Unplanned" && m.eventStatus === "Active" ? { unit: m.affectedUnit || m.assetId || "A source", fuel: String(m.fuelType || m.eventType || "type not given").toLowerCase(), mw: +(m.unavailableCapacity ?? m.normalCapacity - m.availableCapacity), start: Date.parse(m.eventStartTime), cap: +m.normalCapacity || 0, why: String(m.cause || m.relatedInformation || "").slice(0, 200), back: Date.parse(m.eventEndTime) || 0 } : null, at: T } : { at: T }; }));
+    await Promise.all(ids.map(async id => { const m = (await get(`/remit?messageId=${id}`))[0]; R[id] = m ? { m: m.mrid, v: m.revisionNumber, u: m.unavailabilityType === "Unplanned" && m.eventStatus === "Active" ? { unit: m.affectedUnit || m.assetId || "A source", fuel: String(m.fuelType || m.eventType || "type not given").toLowerCase(), mw: +(m.unavailableCapacity ?? m.normalCapacity - m.availableCapacity), start: Date.parse(m.eventStartTime), cap: +m.normalCapacity || 0, why: String(m.cause || m.relatedInformation || "").slice(0, 200), back: Date.parse(m.eventEndTime) || 0, msg: id } : null, at: T } : { at: T }; }));
     for (const id in R) if (T - R[id].at > 6 * HOUR) delete R[id];
     const by = {}; for (const r of Object.values(R)) if (r.m && (!by[r.m] || r.v > by[r.m].v)) by[r.m] = r; s.lost = Object.values(by).filter(r => r.u).map(r => r.u);
   },
@@ -134,7 +134,7 @@ async function send(env, T) {
   if (!queue.length || !topic) return;
   let tries = 0, why = "", refused = token && get("refused") === token.slice(-6); // a refused token is not used again until it is changed
   for (const a of queue) {
-    const late = Math.round((T - a.at) / MIN), body = JSON.stringify({ topic, title: late >= 5 ? `[${late} min late] ${a.title}` : a.title, message: a.body, priority: a.priority, tags: [a.tag], click: PAGE });
+    const late = Math.round((T - a.at) / MIN), body = JSON.stringify({ topic, title: late >= 5 ? `[${late} min late] ${a.title}` : a.title, message: a.body, priority: a.priority, tags: [a.tag], click: PAGE, actions: [...a.body.matchAll(/^Raw data: (\S+)$/gm)].slice(0, 2).map((m, i, x) => ({ action: "view", label: x.length > 1 ? `Raw data ${i + 1}` : "Raw data", url: m[1] })) });
     const post = async auth => {
       tries++; const r = await fetch("https://ntfy.sh/", { method: "POST", signal: AbortSignal.timeout(8000), headers: { "Content-Type": "application/json", ...(auth && { Authorization: `Bearer ${token}` }) }, body }).catch(e => ({ ok: false, status: 0, text: async () => e.message }));
       if (r.ok) return true;
