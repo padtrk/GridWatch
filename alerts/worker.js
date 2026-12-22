@@ -6,7 +6,7 @@
   Contains BMRS data (c) Elexon Limited copyright and database right.
 */
 import { DurableObject } from "cloudflare:workers";
-import { MIN, HOUR, DAY, hm, dm, ymd, iso, read, runChecks } from "./rules.js";
+import { MIN, HOUR, DAY, hm, dm, ymd, iso, read, runChecks, LEVEL } from "./rules.js";
 
 const API = "https://data.elexon.co.uk/bmrs/api/v1";
 const PAGE = "https://padtrk.github.io/GridWatch/";
@@ -59,7 +59,7 @@ async function tick(env, T) {
     if (c.none) continue;
     const was = lit[c.id];
     if (!c.level) {
-      if (was && !was.off) { was.off = T; if (was.level === 2) push(work, T, 2, "white_check_mark", `Cleared: ${c.name}`, `Back to normal at ${hm(T)}. Now: ${c.value}.`); }
+      if (was && !was.off) { was.off = T; if (was.level >= 3) push(work, T, 2, "white_check_mark", `Cleared: ${c.name}`, `Back to normal at ${hm(T)}. Now: ${c.value}.`); }
       if (was && T - was.off >= QUIET) delete lit[c.id];
       continue;
     }
@@ -68,8 +68,8 @@ async function tick(env, T) {
     const news = !was || c.level > was.level || (event && c.since > was.since && (key !== was.key || c.id !== "notices"));
     if (!news) { delete was.off; continue; }
     lit[c.id] = { level: c.level, key, since: c.since };
-    push(work, T, c.level === 2 ? 5 : 3, c.level === 2 ? "rotating_light" : "warning", `${c.level === 2 ? "Check now" : "Worth a look"}: ${c.head}`, `${c.say}\n\nAsk NESO: ${c.ask}${c.find ? `\n\nCheck it: ${c.find}` : ""}${c.link ? "\n" + [].concat(c.link).map(u => "Raw data: " + u).join("\n") : ""}\n\nSeen ${hm(T)}. ${c.src[1]}`);
-    work.push(["INSERT INTO flags (at, name, level, head, say) VALUES (?,?,?,?,?)", iso(T), c.name, c.level === 2 ? "check now" : "worth a look", c.head, c.say]);
+    push(work, T, [0, 3, 3, 4, 5][c.level], ["", "white_circle", "yellow_circle", "red_circle", "rotating_light"][c.level], `${LEVEL[c.level]} (${c.level} of 4): ${c.head}`, `${c.say}\n\nAsk NESO: ${c.ask}${c.find ? `\n\nCheck it: ${c.find}` : ""}${c.link ? "\n" + [].concat(c.link).map(u => "Raw data: " + u).join("\n") : ""}\n\nSeen ${hm(T)}. ${c.src[1]} The level is Grid Canary's own rating, not NESO's.`);
+    work.push(["INSERT INTO flags (at, name, level, head, say) VALUES (?,?,?,?,?)", iso(T), c.name, LEVEL[c.level].toLowerCase(), c.head, c.say]);
   }
   if (st.name !== NAME) { st.name = NAME; st.started ||= T; push(work, T, 3, "white_check_mark", "Grid Canary is on", "Your phone will buzz if one of the eight checks lights up. All eight are running within five minutes."); }
   else if (st.test !== TEST) push(work, T, 5, "test_tube", "Test from Grid Canary", "This came from the Worker, the same way a real alert will. If your phone buzzed, it works.");
