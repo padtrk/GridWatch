@@ -88,6 +88,11 @@ figure{margin:0;min-width:0}
 .flags .lv2{border-color:#ff4a2e;background:#331712}
 .flags h3{font-size:1.12rem}.flags time{font-family:var(--cond);color:var(--brass-lt);margin-right:.5em}
 .flags p{margin-top:5px;font-size:.98rem}.flags .ask{color:var(--brass-lt)}.find{font-size:.92em;opacity:.85}.find a{color:inherit}
+.kb{font:700 .72rem/1 var(--cond);width:1.35em;height:1.35em;margin-left:.3em;padding:0;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;cursor:help;vertical-align:.1em;opacity:.8}.kb:hover,.kb:focus-visible{opacity:1}
+#tip{position:fixed;z-index:60;max-height:70vh;overflow:auto;padding:12px 14px;background:var(--slab);color:var(--text);border:1px solid var(--brass);border-radius:6px;box-shadow:0 8px 24px #000a;font:.86rem/1.4 system-ui,sans-serif;text-align:left}
+#tip b{display:block;color:var(--brass-lt);font-size:.95rem;margin-bottom:4px}#tip p{margin:0 0 8px}#tip .look{color:var(--amber)}
+#tip dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 8px}#tip dt{font:600 .8rem/1.4 ui-monospace,Menlo,monospace;color:var(--brass-lt);overflow-wrap:anywhere;max-width:13em}#tip dd{margin:0;color:var(--text)}
+#tip .kh{margin:6px 0 4px;color:var(--dim);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}#tip .kn{margin:0;color:var(--dim);font-size:.78rem}
 
 /* Source plates: every reading says where it came from */
 .from{margin-top:16px;padding:10px 13px 11px;border-radius:3px;border:1px solid #4b3512;color:#1a1204;font-size:.93rem;line-height:1.42;
@@ -552,6 +557,7 @@ function book(s) {
 /* ---------- The eight checks ----------
    Level 0 is clear, 1 is worth a look, 2 is check now.
    Change a trigger here and the wording on the page follows. */
+const LINKS = { INTFR: "IFA cable to France", INTIFA2: "IFA2 cable to France", INTELEC: "ElecLink cable to France", INTNED: "BritNed cable to the Netherlands", INTNEM: "Nemo Link cable to Belgium", INTNSL: "North Sea Link cable to Norway", INTVKL: "Viking Link cable to Denmark", INTIRL: "Moyle cable to Northern Ireland", INTEW: "East West cable to Ireland", INTGRNL: "Greenlink cable to Ireland" };
 const TRIP = { low: 49.7, high: 50.3, legalLow: 49.5, legalHigh: 50.5, spareLook: 6000, spareNow: 5000, lossLook: 500, lossNow: 1000, stop: 400, demand: 2000, sentShare: .3 };
 
 function runChecks(s) {
@@ -589,7 +595,7 @@ function runChecks(s) {
     const a = H[i].v[k] || 0, b = H[j].v[k] || 0, drop = Math.abs(a) - Math.abs(b);
     if (drop >= TRIP.stop && (k === "NUCLEAR" || (Math.abs(b) < .25 * Math.abs(a) && a * b >= 0)) && H[j].t > T - HOUR) { if (!ev || ev.k !== k) ev = { k, a, b, t: H[j].t, ta: H[i].t }; break; } }
   const who = ev && (ev.k === "NUCLEAR" ? "Nuclear output" : `A cable to ${MAP.cables[ev.k].c.replace("Neth", "the Neth")}`);
-  add("stop", "Sudden stops", `Lights when a cable, or nuclear output, drops by ${TRIP.stop}MW or more in 15 minutes.`, ["mix", "Measured by NESO, through Elexon."], H.length > 1 ? { value: ev ? (ev.k === "NUCLEAR" ? "Nuclear" : MAP.cables[ev.k].c) : "None this hour", ...(ev && { level: 1, since: ev.t, head: `${who} dropped from ${gw(ev.a)} to ${Math.abs(ev.b) < 1 ? "nothing" : gw(ev.b)}`, say: "This can be a fault or an emergency order. It can also be a planned change.", ask: "Was this planned?", find: `${ev.k === "NUCLEAR" ? "Nuclear" : "This cable"} is listed as "${ev.k}". Compare the rows published at "${iso(ev.ta)}" and "${iso(ev.t)}". "generation" is ${ev.k === "NUCLEAR" ? "output" : "the flow"} in MW${ev.k === "NUCLEAR" ? "" : ", and minus means power going out of Britain"}.${gmt(ev.t)}`, link: raw("/datasets/FUELINST", `publishDateTimeFrom=${iso(ev.ta - 30 * MIN)}&publishDateTimeTo=${iso(ev.t + 30 * MIN)}&fuelType=${ev.k}`) }) } : none(null));
+  add("stop", "Sudden stops", `Lights when a cable, or nuclear output, drops by ${TRIP.stop}MW or more in 15 minutes.`, ["mix", "Measured by NESO, through Elexon."], H.length > 1 ? { value: ev ? (ev.k === "NUCLEAR" ? "Nuclear" : MAP.cables[ev.k].c) : "None this hour", ...(ev && { level: 1, since: ev.t, head: `${who} dropped from ${gw(ev.a)} to ${Math.abs(ev.b) < 1 ? "nothing" : gw(ev.b)}`, say: "This can be a fault or an emergency order. It can also be a planned change.", ask: "Was this planned?", find: `${ev.k === "NUCLEAR" ? "Nuclear" : "The " + LINKS[ev.k]} is listed as "${ev.k}". Compare the rows published at "${iso(ev.ta)}" and "${iso(ev.t)}". "generation" is ${ev.k === "NUCLEAR" ? "output" : "the flow"} in MW${ev.k === "NUCLEAR" ? "" : ", and minus means power going out of Britain"}.${gmt(ev.t)}`, link: raw("/datasets/FUELINST", `publishDateTimeFrom=${iso(ev.ta - 30 * MIN)}&publishDateTimeTo=${iso(ev.t + 30 * MIN)}&fuelType=${ev.k}`) }) } : none(null));
 
   // 6. Other notices
   const o = [marginLive(s.notices, T), live("neighbour", 3), live("recall", 12), live("it", 6), live("other", 3)].filter(Boolean).sort((a, b) => b.t - a.t);
@@ -619,6 +625,47 @@ function station(q) {
 const reason = t => { t = String(t || "").replace(/\s+/g, " ").trim(); return /^(|n\/?a|none|unknown|other|not (known|applicable))\.?$/i.test(t) ? "" : t.slice(0, 120); };
 
 /* ---------- Painting the page ---------- */
+/* ---------- The key to the raw data ---------- */
+// What each feed's fields mean, in plain words. Shown when you hover over a raw data link, or tap the ? beside it.
+const FUELS = { CCGT: "gas, main power stations", OCGT: "gas, fast back-up plants", NUCLEAR: "nuclear", WIND: "wind farms on the main grid (smaller ones are hidden)", BIOMASS: "biomass, mainly wood pellets", COAL: "coal", OIL: "oil", NPSHYD: "hydro", PS: "pumped storage: water pumped uphill and let back down", OTHER: "everything else" };
+const KEYS = {
+  FREQ: ["Grid frequency", "Measured by NESO, published by Elexon. One row every 15 seconds, newest first.", [["measurementTime", "When it was measured."], ["frequency", "In hertz. The grid aims for 50. Normal is 49.8 to 50.2. The legal limits are 49.5 and 50.5."]]],
+  SYSWARN: ["NESO's system warnings", "One row per notice, newest first.", [["publishTime", "When NESO posted it."], ["warningType", "NESO's own label. It isn't always reliable, so Grid Canary reads the text too."], ["warningText", "The notice, in NESO's words."]]],
+  LOLP: ["Spare supply forecast", "NESO forecasts each hour several times. One row per forecast, newest first.", [["startTime", "The hour the forecast is for."], ["publishTime", "When NESO made the forecast."], ["forecastHorizon", "How many hours ahead it was made."], ["deratedMargin", "Spare supply in MW: what's left over after demand, allowing for some plants breaking down."], ["lossOfLoadProbability", "NESO's estimate of the chance supply falls short. Usually zero or close to it."]]],
+  REMITLIST: ["List of outage reports", "Report numbers only. Grid Canary opens each report to read it.", [["id", "The report's number."]]],
+  REMIT: ["An owner's outage report", "Filed by the company that owns the plant or cable, under market transparency rules (REMIT).", [["affectedUnit", "The unit's grid code, such as T_PEHE-1 for Peterhead unit 1."], ["unavailabilityType", "Planned or Unplanned."], ["eventStatus", "Active means it's still out."], ["normalCapacity", "MW it can usually make."], ["availableCapacity", "MW it can make now."], ["unavailableCapacity", "MW lost."], ["eventStartTime", "When it went."], ["eventEndTime", "When the owner expects it back."], ["cause", "The owner's reason, in its own words."]]],
+  FUELINST: ["Power by type", "One row per type every 5 minutes. Solar isn't here, because most panels aren't metered live. It comes from Sheffield Solar instead.", [["publishTime", "When the reading was published."], ["fuelType", "The type. Codes below."], ["generation", "MW. For a cable, minus means power going out of Britain."]]],
+  OUTTURN: ["Actual demand", "One row per half hour.", [["startTime", "Start of the half hour."], ["settlementPeriod", "Which half hour of the UK day. 1 starts at midnight."], ["initialDemandOutturn", "Demand on the main grid in MW, first estimate. Grid Canary uses this one."], ["initialTransmissionSystemDemandOutturn", "A wider measure that also counts power used by stations, pumped storage and exports."]]],
+  NDF: ["Demand forecast", "NESO's forecast. One row per half hour.", [["startTime", "The half hour it's for."], ["publishTime", "When NESO made it."], ["demand", "Forecast demand in MW."], ["boundary", "N means the whole national grid."]]],
+  BOALF: ["Control room instructions", "Each row is part of an instruction from NESO to a power station, battery or cable to change its output. One instruction can take several rows: Grid Canary counts each number once.", [["nationalGridBmUnit", "Who was told, by grid code."], ["acceptanceNumber", "The instruction's number."], ["acceptanceTime", "When NESO gave it."], ["timeFrom, timeTo", "The period it covers."], ["levelFrom, levelTo", "The MW it was told to go from and to."], ["soFlag", "true if it was for a system reason, such as a crowded power line, rather than balancing supply and demand."]]],
+  PV: ["Solar estimate", "From Sheffield Solar. Each entry is: area (0 means all of Britain), time, then solar output in MW. It's an estimate, because most panels aren't metered live.", []]
+};
+const keyOf = u => [[/\/datasets\/FREQ\?/, "FREQ"], [/\/datasets\/SYSWARN\?/, "SYSWARN"], [/\/loss-of-load\?/, "LOLP"], [/\/remit\/list\//, "REMITLIST"], [/\/remit\?/, "REMIT"], [/\/datasets\/FUELINST\?/, "FUELINST"], [/\/demand\/outturn\?/, "OUTTURN"], [/\/datasets\/NDF\?/, "NDF"], [/\/datasets\/BOALF\?/, "BOALF"], [/solar\.sheffield/, "PV"]].find(([re]) => re.test(u))?.[1];
+function keyHtml(u, find) {
+  const id = keyOf(u); if (!id) return "";
+  const [title, rows, fields] = KEYS[id], one = id === "FUELINST" && new URL(u).searchParams.get("fuelType");
+  const code = c => `<dt>${c}</dt><dd>${esc(LINKS[c] || FUELS[c] || c)}</dd>`;
+  const codes = id !== "FUELINST" ? "" : one ? `<dl>${code(one)}</dl>` : `<p class="kh">Cables</p><dl>${Object.keys(LINKS).map(code).join("")}</dl><p class="kh">Power stations</p><dl>${Object.keys(FUELS).map(code).join("")}</dl>`;
+  return `<b>${title}</b><p>${rows}</p>${find ? `<p class="look">For this flag: ${esc(find)}</p>` : ""}${fields.length ? `<dl>${fields.map(([f, m]) => `<dt>${f}</dt><dd>${m}</dd>`).join("")}</dl>` : ""}${codes}<p class="kn">Times ending in Z are GMT: an hour behind UK clocks in summer.</p>`;
+}
+const tip = document.createElement("div"); tip.id = "tip"; tip.setAttribute("role", "tooltip"); tip.hidden = true; document.body.append(tip);
+let pinned = null;
+function showTip(el) {
+  const a = el.matches("a") ? el : el.previousElementSibling, h = a && keyHtml(a.href, a.dataset.find); if (!h) return;
+  tip.innerHTML = h; tip.hidden = false;
+  const b = el.getBoundingClientRect(), w = Math.min(360, innerWidth - 16); tip.style.width = w + "px";
+  tip.style.left = Math.min(Math.max(8, b.left), innerWidth - w - 8) + "px";
+  const hgt = tip.offsetHeight, up = b.bottom + 6 + hgt > innerHeight - 8 && b.top - hgt - 6 > 8;
+  tip.style.top = (up ? b.top - hgt - 6 : Math.max(8, Math.min(b.bottom + 6, innerHeight - hgt - 8))) + "px";
+}
+const hide = () => { pinned = null; tip.hidden = true; }, keyed = e => e.target.closest?.("a[data-key], .kb");
+document.addEventListener("mouseover", e => { const el = keyed(e); if (el && !pinned) showTip(el); });
+document.addEventListener("mouseout", e => { const el = keyed(e); if (el && !pinned && !el.contains(e.relatedTarget) && !tip.contains(e.relatedTarget)) tip.hidden = true; });
+document.addEventListener("focusin", e => { const el = keyed(e); if (el && !pinned) showTip(el); });
+document.addEventListener("click", e => { const b = e.target.closest?.(".kb"); if (b) { if (pinned === b) hide(); else { pinned = b; showTip(b); } return; } if (pinned && !tip.contains(e.target)) hide(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+addEventListener("scroll", () => { if (pinned?.isConnected) showTip(pinned); else hide(); }, { passive: true });
+
 // Old readings never light a lamp.
 let seen = null;
 function board(s) {
@@ -627,8 +674,8 @@ function board(s) {
   dress(s, C, fresh, top, title, !fresh ? "The feed is down" : top ? `${on.length} of ${C.length} checks lit` : `${C.length - waiting} of ${C.length} checks clear`);
   $("alerts").hidden = !on.length;
   put("why", !fresh ? `Grid Canary can't flag anything until the feed is back. Readings below are from ${dm(s.t)}, ${hm(s.t)}.` : top ? `${on.length} of ${C.length} checks lit. What was seen, and what to ask, is just below.` : `${C.length - waiting} of ${C.length} checks clear.${waiting && s.mode === "live" ? ` ${waiting} still loading.` : ""}`);
-  put("flags", on.map(c => `<li class="lv${c.level}"><h3><time>${hm(c.since)}</time>${esc(c.head)}</h3><p>${esc(c.say)}</p><p class="ask">Ask: ${esc(c.ask)}</p>${c.find ? `<p class="find">Check it: ${esc(c.find)}${c.link ? " " + rawLinks(c.link) : ""}</p>` : ""}</li>`).join(""));
-  put("board", C.map(c => `<li id="c-${c.id}" class="${c.none ? "none" : fresh ? "lv" + c.level : ""}"><div class="top"><h3>${c.name}</h3><span class="tag">${c.none ? "No data" : !fresh ? "Not live" : ["Clear", "Worth a look", "Check now"][c.level]}</span></div><p class="big">${esc(c.value)}</p><p class="rule">${c.rule}</p><p class="prov">${plateText(s, c.src[0], "", c.src[1], "", c.link).replace("<b></b>", "")}</p></li>`).join(""));
+  put("flags", on.map(c => `<li class="lv${c.level}"><h3><time>${hm(c.since)}</time>${esc(c.head)}</h3><p>${esc(c.say)}</p><p class="ask">Ask: ${esc(c.ask)}</p>${c.find ? `<p class="find">Check it: ${esc(c.find)}${c.link ? " " + rawLinks(c.link, c.find) : ""}</p>` : ""}</li>`).join(""));
+  put("board", C.map(c => `<li id="c-${c.id}" class="${c.none ? "none" : fresh ? "lv" + c.level : ""}"><div class="top"><h3>${c.name}</h3><span class="tag">${c.none ? "No data" : !fresh ? "Not live" : ["Clear", "Worth a look", "Check now"][c.level]}</span></div><p class="big">${esc(c.value)}</p><p class="rule">${c.rule}</p><p class="prov">${plateText(s, c.src[0], "", c.src[1], "", c.link, c.find).replace("<b></b>", "")}</p></li>`).join(""));
   document.title = top ? `${top === 2 ? "🔴 Check now" : "🟠 Worth a look"}: Grid Canary` : "Grid Canary";
   // Ring once for each new flag, and again if it gets worse
   const ids = new Set(on.map(c => c.id + c.level)); if (s.mode === "live") { if (sound && seen?.size && !ids.size) sing(); const news = seen && on.filter(c => !seen.has(c.id + c.level)); seen = ids; if (news?.length) ring(news[0]); }
@@ -659,11 +706,11 @@ function mixture(m, net, t, sun) {
 const put = (id, html) => { if (put[id] !== html) $(id).innerHTML = put[id] = html; };
 
 // A source plate: what kind of number, who it's from, how fresh, and the raw data itself
-const rawLinks = raw => [].concat(raw).map((u, i, a) => `<a href="${esc(u)}">${a.length > 1 ? ["Raw data 1", "Raw data 2"][i] : "Raw data"}</a>`).join(", ");
-function plateText(s, name, kind, who, every, link) {
+const rawLinks = (raw, find) => [].concat(raw).map((u, i, a) => { const k = keyOf(u); return `<a href="${esc(u)}"${k ? ` data-key="${k}"${find ? ` data-find="${esc(find)}"` : ""}` : ""}>${a.length > 1 ? ["Raw data 1", "Raw data 2"][i] : "Raw data"}</a>${k ? `<button class="kb" type="button" aria-label="What the raw data means">?</button>` : ""}`; }).join(", ");
+function plateText(s, name, kind, who, every, link, find) {
   const past = s.mode === "replay", got = s.got?.[name], raw = link || (past ? JUNE.raw[name] : s.raw?.[name]);
   const when = past ? "Recorded that evening." : got ? `Last read ${hm(got)}.` : s.mode === "live" || SAVED[name] == null ? "Not read yet." : `Saved ${dm(SAVED.t)}, ${hm(SAVED.t)}.`;
-  const links = raw ? " " + rawLinks(raw) : "";
+  const links = raw ? " " + rawLinks(raw, link && find) : "";
   return `<b>${kind}</b>${who} ${every} ${when}${links}`;
 }
 function plates(s) {
