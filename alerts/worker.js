@@ -18,7 +18,7 @@ const QUIET = 30 * MIN; // a check must stay clear this long before it can ring 
 const watch = env => env.WATCH.get(env.WATCH.idFromName("grid"));
 export default {
   async scheduled(event, env) { await watch(env).look(event.scheduledTime || Date.now()); },
-  async fetch(req, env) { return watch(env).fetch(req); }
+  async fetch(req, env) { const u = new URL(req.url); return u.pathname === "/test/neso" ? nesoProbe(u) : watch(env).fetch(req); }
 };
 
 export class Watch extends DurableObject {
@@ -175,4 +175,23 @@ function store(storage) {
   ["state (key TEXT PRIMARY KEY, value TEXT)", "notices (id TEXT PRIMARY KEY, published TEXT, first_seen TEXT, type TEXT, text TEXT)", "flags (id INTEGER PRIMARY KEY, at TEXT, name TEXT, level TEXT, head TEXT, say TEXT)", "outbox (id INTEGER PRIMARY KEY, at INTEGER, priority INTEGER, tag TEXT, title TEXT, body TEXT, sent INTEGER DEFAULT 0)"].forEach(t => run("CREATE TABLE IF NOT EXISTS " + t));
   run("CREATE INDEX IF NOT EXISTS unsent ON outbox (sent)");
   return { run, together: steps => storage.transactionSync(() => steps.forEach(s => run(...s))) };
+}
+
+/* ---------- Temporary test: a read-only window on NESO's data portal ----------
+   For checking whether "fast backup bought" can be compared with "fast backup needed".
+   It only reads, only from api.neso.energy, and only the datasets in these two collections. Remove once the test is done. */
+const NESO = "https://api.neso.energy/api/3/action", NESO_SETS = ["eac-auction-results", "dynamic-containment-4-day-forecast"];
+async function nesoProbe(u) {
+  const say = (t, status = 200) => new Response(t, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const get = async q => { const r = await fetch(`${NESO}/${q}`, { headers: { "User-Agent": "Grid Canary test (personal project)" } }); const t = await r.text(); return { ok: r.ok, status: r.status, t }; };
+  const lists = await Promise.all(NESO_SETS.map(p => get(`datapackage_show?id=${p}`)));
+  const allowed = new Set(lists.flatMap(l => [...l.t.matchAll(/resource\/([0-9a-f-]{36})/g)].map(m => m[1])));
+  if (u.searchParams.has("list")) return say(lists.map((l, i) => `# ${NESO_SETS[i]}\n` + (l.ok ? (JSON.parse(l.t).result?.resources || []).map(r => `${r.name} | ${(r.path || "").match(/resource\/([0-9a-f-]{36})/)?.[1] || "?"}`).join("\n") : `error ${l.status}`)).join("\n\n"));
+  const sql = (u.searchParams.get("sql") || "").trim(), used = [...sql.matchAll(/"([0-9a-f-]{36})"/g)].map(m => m[1]);
+  if (!/^select\b/i.test(sql) || /;|--|\/\*/.test(sql) || !used.length || !used.every(id => allowed.has(id))) return say("Not allowed: a single SELECT on the listed NESO datasets only.", 400);
+  const r = await get(`datastore_search_sql?sql=${encodeURIComponent(sql)}`);
+  if (!r.ok) return say(`NESO answered ${r.status}\n${r.t.slice(0, 600)}`, 502);
+  const res = JSON.parse(r.t).result, cols = res.fields.map(f => f.id).filter(c => c !== "_full_text");
+  const cell = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  return say([cols.join(","), ...res.records.slice(0, 500).map(rec => cols.map(c => cell(rec[c])).join(","))].join("\n") + `\n# ${res.records.length} rows`);
 }
