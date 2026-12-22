@@ -179,19 +179,29 @@ function store(storage) {
 
 /* ---------- Temporary test: a read-only window on NESO's data portal ----------
    For checking whether "fast backup bought" can be compared with "fast backup needed".
-   It only reads, only from api.neso.energy, and only the datasets in these two collections. Remove once the test is done. */
-const NESO = "https://api.neso.energy/api/3/action", NESO_SETS = ["eac-auction-results", "dynamic-containment-4-day-forecast"];
+   Three fixed questions, read-only, only from api.neso.energy. Remove once the test is done. */
+const NESO = "https://api.neso.energy/api/3/action";
+const NESO_T = { cur: "1cf68f59-8eb8-4f1d-bccf-11b5a47b24e5", fy2025: "270a5e1d-ea44-43a0-82b1-703fdaa354ac", fy2024: "c6f09570-58f9-4e04-81c3-2c99af2fded0", req: "d5c3b48a-a0a9-4d57-a02a-ac0af09a6298" };
 async function nesoProbe(u) {
-  const say = (t, status = 200) => new Response(t, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  const get = async q => { const r = await fetch(`${NESO}/${q}`, { headers: { "User-Agent": "Grid Canary test (personal project)" } }); const t = await r.text(); return { ok: r.ok, status: r.status, t }; };
-  const lists = await Promise.all(NESO_SETS.map(p => get(`package_show?id=${p}`))), res0 = lists.map(l => l.ok ? JSON.parse(l.t).result?.resources || [] : []);
-  const allowed = new Set(res0.flat().map(r => r.id));
-  if (u.searchParams.has("list")) return say(lists.map((l, i) => `# ${NESO_SETS[i]}\n` + (l.ok ? res0[i].map(r => `${r.name} | ${r.id} | rows-in-datastore: ${r.datastore_active ? "yes" : "no"}`).join("\n") : `error ${l.status}`)).join("\n\n"));
-  const sql = (u.searchParams.get("sql") || "").trim(), used = [...sql.matchAll(/"([0-9a-f-]{36})"/g)].map(m => m[1]);
-  if (!/^select\b/i.test(sql) || /;|--|\/\*/.test(sql) || !used.length || !used.every(id => allowed.has(id))) return say("Not allowed: a single SELECT on the listed NESO datasets only.", 400);
-  const r = await get(`datastore_search_sql?sql=${encodeURIComponent(sql)}`);
-  if (!r.ok) return say(`NESO answered ${r.status}\n${r.t.slice(0, 600)}`, 502);
-  const res = JSON.parse(r.t).result, cols = res.fields.map(f => f.id).filter(c => c !== "_full_text");
-  const cell = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-  return say([cols.join(","), ...res.records.slice(0, 500).map(rec => cols.map(c => cell(rec[c])).join(","))].join("\n") + `\n# ${res.records.length} rows`);
+  const say = t => new Response(t, { headers: { "Content-Type": "text/plain; charset=utf-8" } }), q = u.searchParams;
+  const p = q.get("p") || "DCL", d = q.get("d") || "", tbl = NESO_T[q.get("t") || "cur"];
+  if (!/^(DC|DM|DR)[LH]$|^[PN][QS]R$/.test(p) || (d && !/^\d{4}-\d\d-\d\d$/.test(d)) || !tbl) return say("ERROR: bad p, d or t");
+  const blocks = `SELECT "deliveryStart" AS block, SUM("quantity"::numeric) AS asked, SUM("executedQuantity"::numeric) AS bought FROM "${tbl}" WHERE "auctionProduct"='${p}' GROUP BY "deliveryStart"`;
+  const prev = d && new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10);
+  const sqls = {
+    gaps: [`SELECT COUNT(*) AS blocks, SUM(CASE WHEN bought < asked THEN 1 ELSE 0 END) AS short_blocks, SUM(CASE WHEN bought < asked * 0.9 THEN 1 ELSE 0 END) AS short_by_over_10pc, MIN(bought - asked) AS worst_gap, MIN(block) AS first_block, MAX(block) AS last_block FROM (${blocks}) t`,
+           `SELECT substring(block::text, 1, 7) AS month, COUNT(*) AS blocks, SUM(CASE WHEN bought < asked THEN 1 ELSE 0 END) AS short_blocks, ROUND(AVG(asked)) AS avg_asked, ROUND(AVG(bought)) AS avg_bought FROM (${blocks}) t GROUP BY 1 ORDER BY 1`,
+           `SELECT block, asked, bought, bought - asked AS gap FROM (${blocks}) t WHERE bought < asked ORDER BY bought - asked LIMIT 25`],
+    day: [`SELECT "deliveryStart" AS block, "orderID", "quantity", "price", "status", "executedQuantity", "clearingPrice", "reasonRejected" FROM "${tbl}" WHERE "auctionProduct"='${p}' AND "deliveryStart"::timestamp >= '${prev} 21:00' AND "deliveryStart"::timestamp < '${d} 23:00' ORDER BY "deliveryStart", "price"`],
+    req: [`SELECT * FROM "${NESO_T.req}" WHERE "Forecast_Target_Date"::text = '${d}' ORDER BY "Forecast_Created"`]
+  }[q.get("q")];
+  if (!sqls || (q.get("q") !== "gaps" && !d)) return say("ERROR: q must be gaps, day (with d) or req (with d)");
+  const out = [];
+  for (const sql of sqls) {
+    const r = await fetch(`${NESO}/datastore_search_sql?sql=${encodeURIComponent(sql)}`, { headers: { "User-Agent": "Grid Canary test (personal project)" } }), t = await r.text();
+    if (!r.ok) { out.push(`ERROR: NESO answered ${r.status}: ${t.slice(0, 400)}`); continue; }
+    const res = JSON.parse(t).result, cols = res.fields.map(f => f.id).filter(c => c !== "_full_text" && c !== "_id");
+    out.push([cols.join(","), ...res.records.slice(0, 400).map(rec => cols.map(c => rec[c] ?? "").join(","))].join("\n") + `\n# ${res.records.length} rows`);
+  }
+  return say(out.join("\n\n"));
 }
