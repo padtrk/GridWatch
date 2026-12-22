@@ -184,9 +184,9 @@ const NESO = "https://api.neso.energy/api/3/action", NESO_SETS = ["eac-auction-r
 async function nesoProbe(u) {
   const say = (t, status = 200) => new Response(t, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const get = async q => { const r = await fetch(`${NESO}/${q}`, { headers: { "User-Agent": "Grid Canary test (personal project)" } }); const t = await r.text(); return { ok: r.ok, status: r.status, t }; };
-  const lists = await Promise.all(NESO_SETS.map(p => get(`datapackage_show?id=${p}`)));
-  const allowed = new Set(lists.flatMap(l => [...l.t.matchAll(/resource\/([0-9a-f-]{36})/g)].map(m => m[1])));
-  if (u.searchParams.has("list")) return say(lists.map((l, i) => `# ${NESO_SETS[i]}\n` + (l.ok ? (JSON.parse(l.t).result?.resources || []).map(r => `${r.name} | ${(r.path || "").match(/resource\/([0-9a-f-]{36})/)?.[1] || "?"}`).join("\n") : `error ${l.status}`)).join("\n\n"));
+  const lists = await Promise.all(NESO_SETS.map(p => get(`package_show?id=${p}`))), res0 = lists.map(l => l.ok ? JSON.parse(l.t).result?.resources || [] : []);
+  const allowed = new Set(res0.flat().map(r => r.id));
+  if (u.searchParams.has("list")) return say(lists.map((l, i) => `# ${NESO_SETS[i]}\n` + (l.ok ? res0[i].map(r => `${r.name} | ${r.id} | rows-in-datastore: ${r.datastore_active ? "yes" : "no"}`).join("\n") : `error ${l.status}`)).join("\n\n"));
   const sql = (u.searchParams.get("sql") || "").trim(), used = [...sql.matchAll(/"([0-9a-f-]{36})"/g)].map(m => m[1]);
   if (!/^select\b/i.test(sql) || /;|--|\/\*/.test(sql) || !used.length || !used.every(id => allowed.has(id))) return say("Not allowed: a single SELECT on the listed NESO datasets only.", 400);
   const r = await get(`datastore_search_sql?sql=${encodeURIComponent(sql)}`);
