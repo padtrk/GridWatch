@@ -181,7 +181,21 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 .book ol{list-style:none;margin:6px 0 0;padding:0}.book ol li{display:block;padding:7px 0;border-top:1px dotted #a9a288;border-bottom:0;font-size:.95rem}
 .key4{margin:12px 0 0;color:var(--dim);font-size:.95rem;display:grid;gap:5px;padding:0;list-style:none}.key4 b{color:var(--brass-lt)}
 
-/* Replay desk */
+/* Replay: a spotlight on one dial, and a box beside it */
+#tour[hidden]{display:none}
+.spot{position:fixed;z-index:40;border-radius:12px;pointer-events:none;box-shadow:0 0 0 3px var(--amber),0 0 22px 4px #ffb42e99,0 0 0 200vmax #000000b8;transition:opacity .2s}
+.nospot .spot{display:none}
+.callout{position:fixed;z-index:41;width:min(340px,calc(100vw - 20px));background:var(--face);color:var(--ink);border:2px solid var(--brass);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px #000c;transition:opacity .2s}
+.moving .spot,.moving .callout{opacity:0}
+.callout .ct{display:flex;align-items:baseline;gap:12px;margin:0 30px 6px 0}
+#ctime{font:600 2rem/1 var(--cond);font-variant-numeric:tabular-nums}
+#cstep{font:600 .9rem/1 var(--cond);color:#6b5a3a;letter-spacing:.03em}
+.callout .cx{margin:0 0 14px;font-size:1.03rem;line-height:1.42}
+.callout .cb{display:flex;gap:10px}.callout .cb button{flex:1;padding:12px 14px;justify-self:auto}
+.cbk{background:none;border:1.5px solid var(--ink);border-radius:4px;color:var(--ink)}.cbk:disabled{opacity:.35;cursor:default}
+.cclose{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--ink);font-size:1.6rem;line-height:1}
+.cclose:hover,.cbk:hover:not(:disabled){background:#0000000f}
+/* Old replay desk */
 .desk{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#0f1113;border-top:3px solid var(--brass);padding:12px max(16px,calc(50% - 610px)) calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;box-shadow:0 -8px 24px #0009}
 .desk[hidden]{display:none}
 .clock{font:600 2rem/1 var(--cond);color:var(--brass-lt);font-variant-numeric:tabular-nums}
@@ -276,10 +290,13 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
   <p>Contains BMRS data © Elexon Limited copyright and database right. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive">Sheffield Solar PV_Live</a>. Station names from the <a href="https://github.com/OSUKED/Power-Station-Dictionary">Power Station Dictionary</a>. Coastlines from Natural Earth.</p>
 </footer>
 
-<div class="desk" id="desk" hidden>
-  <span class="clock" id="clock"></span><p class="say" id="say" aria-live="polite"></p>
-  <div class="btns"><button class="key" id="pause" type="button">Pause</button><button class="ghost" id="stop" type="button">Close replay</button></div>
-  <input type="range" id="scrub" min="0" max="254" value="0" aria-label="Time in the replay">
+<div id="tour" hidden><div class="spot" id="spot"></div>
+  <div class="callout" id="callout" role="dialog" aria-label="Replay of 23 June 2026">
+    <p class="ct"><span id="ctime"></span><span id="cstep"></span></p>
+    <p class="cx" id="ctext" aria-live="polite"></p>
+    <div class="cb"><button class="cbk" id="cback" type="button">Back</button><button class="key" id="cnext" type="button">Next</button></div>
+    <button class="cclose" id="cclose" type="button" aria-label="Close replay">×</button>
+  </div>
 </div>
 
 <script>
@@ -789,19 +806,66 @@ function show(i) {
   at = i; const t = JUNE.start + i * MIN + 3e4, H = JUNE.mix.filter(q => q.t <= t), m = H.at(-1), by = {};
   for (const [st, pub, mw] of JUNE.spare) if (pub <= t && st >= t - 30 * MIN && (!by[st] || pub > by[st].pub)) by[st] = { t: st, pub, mw };
   paint({ mode: "replay", t, freq: JUNE.freq.filter(q => q[0] <= t).map(([t, hz]) => ({ t, hz })), mix: m.v, mixT: m.t, hist: H, solar: JUNE.solar.filter(q => q.t <= t).at(-1), spare: Object.values(by).sort((a, b) => a.mw - b.mw)[0], notices: JUNE.notices.map(n => read(n[1], n[2], n[0])).filter(n => n.t <= t) });
-  $("clock").textContent = hm(t); $("scrub").value = i; const line = JUNE.say.filter(l => l[0] <= i).at(-1)[1]; if ($("say").textContent !== line) $("say").textContent = line;
 }
-const pauseAt = on => { clearInterval(timer); timer = on ? 0 : setInterval(() => at < LAST ? show(at + 1) : pauseAt(true), 300); $("pause").textContent = on ? (at >= LAST ? "Play again" : "Play") : "Pause"; };
-$("play").onclick = () => { replaying = true; $("desk").hidden = false; show(0); pauseAt(calm); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
-$("pause").onclick = () => { if (timer) return pauseAt(true); if (at >= LAST) show(0); pauseAt(false); };
-$("stop").onclick = () => { pauseAt(true); replaying = false; $("desk").hidden = true; paint(now); $("play").focus(); };
-$("scrub").oninput = e => { pauseAt(true); show(+e.target.value); };
+// Each step: minute after 17:30, what to spotlight on the desk (an id, or a box in the scene's own units),
+// what to spotlight instead when that part of the desk is cut off on a narrow screen (null: no spotlight), and what to say.
+const SIGN = [336, 76, 528, 136], DIAL = [626, 204, 222, 300], SOLAR = [994, 378, 72, 106], DUTCH = [205, 584, 92, 122], MAPBOX = [354, 220, 246, 272];
+const TOUR = [
+  [0, SIGN, [380, 128, 466, 78], "A Tuesday evening in a heatwave. Every check is clear, and nothing public suggests trouble."],
+  [4, "w-spare", null, "NESO's own forecast of spare supply slips under 6GW. The first lamp lights: worth a look. Nothing has been made public."],
+  [34, "w-spare", null, "The forecast drops to 4.4GW, so the lamp turns red: serious. This is 99 minutes before any public notice."],
+  [60, SOLAR, null, "The sun is going down. Solar has fallen by more than a third in an hour."],
+  [90, DIAL, null, "Frequency dips below 49.7 for a few seconds. Still no public notice."],
+  [100, DUTCH, MAPBOX, "NESO gives the Dutch cable an emergency order. The public can't see it yet, so no lamp lights."],
+  [125, "w-stop", null, "Power through the Dutch cable all but stops. Serious, because spare supply is already thin."],
+  [133, "w-emergency", null, "The emergency order is posted, 33 minutes after it was timed."],
+  [150, DIAL, null, "Frequency stays below 49.7 for a minute, the lowest of the evening."],
+  [151, "w-emergency", null, "A notice says Britain has asked a neighbour for emergency power. That's Grid Canary's top level: critical."],
+  [180, "w-emergency", null, "Frequency is back to normal. The emergency order is still in force."],
+  [238, "w-emergency", null, "The emergency order is cancelled. Nobody was cut off."]
+];
+let step = -1, goTimer = 0;
+function rectOf(t) {
+  if (Array.isArray(t)) { const m = $("scene").getScreenCTM(), a = new DOMPoint(t[0], t[1]).matrixTransform(m), b = new DOMPoint(t[0] + t[2], t[1] + t[3]).matrixTransform(m); return { left: a.x, top: a.y, right: b.x, bottom: b.y, width: b.x - a.x, height: b.y - a.y }; }
+  const e = typeof t === "function" ? t() : $(t); return e ? e.getBoundingClientRect() : null;
+}
+// On a narrow screen the sides of the desk are cut off. Then the step uses its stand-in, or no spotlight at all
+const onDesk = r => { const st = $("stage").getBoundingClientRect(); return r && r.width > 0 && r.left >= Math.max(0, st.left) - 2 && r.right <= Math.min(innerWidth, st.right) + 2; };
+const target = () => { const [, a, b] = TOUR[step], r = rectOf(a); if (onDesk(r)) return r; const q = b && rectOf(b); return onDesk(q) ? q : null; };
+function place() {
+  if (step < 0 || $("tour").hidden) return; const r = target(), sp = $("spot"), co = $("callout"), pad = 8, gap = 14, cw = co.offsetWidth, ch = co.offsetHeight;
+  $("tour").classList.toggle("nospot", !r);
+  if (!r) { co.style.top = innerHeight - ch - 16 + "px"; co.style.left = (innerWidth - cw) / 2 + "px"; return; }
+  Object.assign(sp.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + 2 * pad + "px", height: r.height + 2 * pad + "px" });
+  const fit = t => t >= 10 && t + ch <= innerHeight - 10, mid = Math.min(Math.max(10, r.top + r.height / 2 - ch / 2), innerHeight - ch - 10);
+  let top = r.bottom + pad + gap, left = Math.min(Math.max(10, r.left + r.width / 2 - cw / 2), innerWidth - cw - 10); // below, centred
+  if (!fit(top)) { top = r.top - pad - gap - ch; // above
+    if (!fit(top)) { top = mid; left = r.right + pad + gap + cw <= innerWidth - 10 ? r.right + pad + gap : r.left - pad - gap - cw >= 10 ? r.left - pad - gap - cw : left; // beside
+      if (left === Math.min(Math.max(10, r.left + r.width / 2 - cw / 2), innerWidth - cw - 10)) top = innerHeight - ch - 10; } }
+  co.style.top = top + "px"; co.style.left = left + "px";
+}
+function bring() { const r = target(); if (r && (r.top < 50 || r.bottom > innerHeight - 20)) scrollTo({ top: Math.max(0, scrollY + r.top - Math.min(110, innerHeight * .14)), behavior: calm ? "auto" : "smooth" }); }
+// Moving on runs the clock forward quickly, then stops and waits. Nothing moves while you read.
+function goTo(n) {
+  clearInterval(goTimer); step = n; const to = TOUR[n][0], from = at;
+  const done = () => { show(to); $("ctime").textContent = hm(JUNE.start + to * MIN + 3e4); $("cstep").textContent = `Step ${n + 1} of ${TOUR.length}`; $("ctext").textContent = TOUR[n][3]; $("cback").disabled = n === 0; $("cnext").textContent = n === TOUR.length - 1 ? "Finish" : "Next"; bring(); $("tour").classList.remove("moving"); place(); setTimeout(place, 500); };
+  if (calm || to - from < 2) return done();
+  $("tour").classList.add("moving"); let k = 0; const frames = Math.min(14, to - from);
+  goTimer = setInterval(() => { k++; show(Math.round(from + (to - from) * k / frames)); if (k >= frames) { clearInterval(goTimer); done(); } }, 60);
+}
+function closeTour() { clearInterval(goTimer); step = -1; replaying = false; $("tour").hidden = true; $("tour").classList.remove("moving"); paint(now); $("play").focus(); }
+$("play").onclick = () => { replaying = true; $("tour").hidden = false; show(0); goTo(0); $("cnext").focus(); };
+$("cnext").onclick = () => step < TOUR.length - 1 ? goTo(step + 1) : closeTour();
+$("cback").onclick = () => { if (step > 0) goTo(step - 1); };
+$("cclose").onclick = closeTour;
+document.addEventListener("keydown", e => { if ($("tour").hidden) return; if (e.key === "ArrowRight") $("cnext").click(); else if (e.key === "ArrowLeft") $("cback").click(); else if (e.key === "Escape") closeTour(); });
+addEventListener("scroll", place, { passive: true });
 
 $("bell").onclick = () => { sound = !sound; $("bellT").textContent = sound ? "Sound is on" : "Sound is off"; $("bell").setAttribute("aria-pressed", sound); if (sound) try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); ding(1); } catch {} try { if (sound && Notification.permission === "default") Notification.requestPermission(); } catch {} };
 
 paint(now);
 for (const n in jobs) run(n);
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => replaying ? show(at) : recorder(now), 150); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => replaying ? (show(at), place()) : recorder(now), 150); });
 </script>
 </body>
 </html>
