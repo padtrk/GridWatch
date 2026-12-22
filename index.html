@@ -187,6 +187,10 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 .nospot .spot{display:none}
 .callout{position:fixed;z-index:41;width:min(340px,calc(100vw - 20px));background:var(--face);color:var(--ink);border:2px solid var(--brass);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px #000c;transition:opacity .2s}
 .moving .spot,.moving .callout{opacity:0}
+.cpick{display:none}#tour.picking .cpick{display:grid;gap:10px}#tour.picking .ct,#tour.picking .cx,#tour.picking .cb{display:none}
+.ph{font:600 1.6rem/1 var(--cond);margin:0 34px 4px 0}
+.pk{display:grid;gap:4px;text-align:left;padding:12px 14px;border:1.5px solid var(--ink);border-radius:6px;background:#ffffff70;color:var(--ink)}.pk:hover,.pk:focus-visible{background:#fff}
+.pk b{font:600 1.3rem/1.1 var(--cond)}.pk span{font:400 .95rem/1.35 Cabin,sans-serif}
 .callout .ct{display:flex;align-items:baseline;gap:12px;margin:0 30px 6px 0}
 #ctime{font:600 2rem/1 var(--cond);font-variant-numeric:tabular-nums}
 #cstep{font:600 .9rem/1 var(--cond);color:#6b5a3a;letter-spacing:.03em}
@@ -292,6 +296,10 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 
 <div id="tour" hidden><div class="spot" id="spot"></div>
   <div class="callout" id="callout" role="dialog" aria-label="Replay of 23 June 2026">
+    <div class="cpick"><p class="ph">Replay a bad day</p>
+      <button class="pk" id="pj" type="button"><b>23 June 2026</b><span>A slow squeeze over an evening, in a heatwave. 12 steps.</span></button>
+      <button class="pk" id="pa" type="button"><b>9 August 2019</b><span>A sudden shock: automatic power cuts 76 seconds after a lightning strike. 9 steps.</span></button>
+    </div>
     <p class="ct"><span id="ctime"></span><span id="cstep"></span></p>
     <p class="cx" id="ctext" aria-live="polite"></p>
     <div class="cb"><button class="cbk" id="cback" type="button">Back</button><button class="key" id="cnext" type="button">Next</button></div>
@@ -315,6 +323,28 @@ const fmt = o => { const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europ
 const hm = fmt({ hour: "2-digit", minute: "2-digit" }), hms = fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit" }), dm = fmt({ day: "numeric", month: "short" });
 const ymd = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(t);
 const iso = t => new Date(t).toISOString().slice(0, 19) + "Z";
+// 9 August 2019. Elexon's frequency feed doesn't go back this far, so the line joins the key points in NESO's
+// technical report of 6 September 2019 with straight lines. The power figures are Elexon's own, published every 5 minutes.
+const AUG = (() => {
+  const T = s => Date.parse(`2019-08-09T${s}Z`); // GMT: an hour behind UK clocks that day
+  const K = [["15:40:00", 50], ["15:52:33", 50], ["15:52:58", 49.1], ["15:53:18", 49.2], ["15:53:31", 49.2], ["15:53:49", 48.8], ["15:57:15", 50], ["16:10:00", 50]].map(([t, hz]) => [T(t), hz]);
+  const freq = []; for (let t = K[0][0]; t <= K.at(-1)[0]; t += 1000) { const j = Math.max(1, K.findIndex(k => k[0] >= t)), [t1, f1] = K[j - 1], [t2, f2] = K[j]; freq.push([t, +(f1 + (f2 - f1) * (t - t1) / (t2 - t1)).toFixed(3)]); }
+  const cols = ["BIOMASS", "CCGT", "COAL", "INTEW", "INTFR", "INTIRL", "INTNED", "INTNEM", "NPSHYD", "NUCLEAR", "OCGT", "OIL", "OTHER", "PS", "WIND"];
+  const mix = `15:45|1553|8360|482|0|1009|-215|820|727|442|6151|0|0|107|291|8920
+15:50|1542|8473|482|0|1009|-215|820|727|441|6153|0|0|107|293|8948
+15:55|1507|8547|485|40|1009|-149|821|726|452|6166|0|0|106|313|8896
+16:00|1437|8172|481|99|1009|-132|823|729|467|6152|73|0|184|958|8037
+16:05|1399|8086|487|93|1008|-123|938|810|525|6195|103|0|181|582|8061
+16:10|1423|8051|492|70|1007|-99|948|812|597|6170|105|0|164|480|7912`.split("\n").map(l => { const [t, ...v] = l.split("|"); return { t: T(t + ":00"), v: Object.fromEntries(cols.map((c, i) => [c, +v[i]])) }; });
+  const start = T("15:50:00");
+  return { start, t0: start, step: 1000, clock: hms, freq, mix, spare: [], notices: [],
+    solar: [["15:00", 4304], ["15:30", 3511], ["16:00", 2612], ["16:30", 2139]].map(([t, mw]) => ({ t: T(t + ":00"), mw })),
+    note: "Replay of 9 August 2019. Frequency from NESO's report, power figures from Elexon.",
+    raw: { freq: "https://www.ofgem.gov.uk/sites/default/files/docs/eso_technical_report_-_final.pdf", mix: "https://data.elexon.co.uk/bmrs/api/v1/datasets/FUELINST?publishDateTimeFrom=2019-08-09T15:45:00Z&publishDateTimeTo=2019-08-09T16:10:00Z&format=json", solar: "https://api.solar.sheffield.ac.uk/pvlive/api/v4/gsp/0?start=2019-08-09T15:00:00Z&end=2019-08-09T16:30:00Z" } };
+})();
+Object.assign(JUNE, { t0: JUNE.start + 3e4, step: MIN, clock: hm, note: "Replay of 23 June 2026, from that evening's public data." });
+let RP = JUNE;
+
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const gw = mw => Math.abs(mw) >= 950 ? (Math.abs(mw) / 1000).toFixed(1) + "GW" : Math.round(Math.abs(mw)) + "MW";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -449,7 +479,7 @@ function buildScene() {
   // ----- Two controls that work: the bell and the replay
   g += `<rect x="440" y="783" width="410" height="58" rx="4" fill="url(#steel)" stroke="${K}" stroke-width="2.4"/>` + [[450, 792], [840, 793], [450, 832], [840, 831]].map(([x, y], i) => screw(x, y, 4, i * 40 + 20)).join("");
   g += `<g id="bell" role="button" tabindex="0" aria-pressed="false" aria-label="Sound" class="ctl"><rect x="446" y="786" width="138" height="52" rx="4" class="hit" fill="#0000"/><rect x="457" y="792" width="30" height="40" rx="4" fill="#15191b" stroke="${K}" stroke-width="2"/><path d="M472 797v30" stroke="#3a4246" stroke-width="7" stroke-linecap="round"/><g class="lever"><path d="M469 812L467 824h10L475 812z" fill="#8a6428" stroke="${K}" stroke-width="1.4"/><circle cx="472" cy="825" r="8.5" fill="#d9302a" stroke="${K}" stroke-width="1.8"/></g><text x="495" y="818" font-size="20" fill="#14181a" id="bellT">Sound is off</text></g>`;
-  g += `<g id="play" role="button" tabindex="0" aria-label="Replay 23 June 2026" class="ctl"><rect x="588" y="786" width="248" height="52" rx="4" class="hit" fill="#0000"/><circle cx="613" cy="812" r="21" fill="url(#bz)" stroke="${K}" stroke-width="2"/><g class="push"><circle cx="613" cy="812" r="15" fill="#1f5a3c" stroke="${K}" stroke-width="2"/><path d="M608 804l13 8l-13 8z" fill="#f4ecd6"/></g><text x="643" y="818" font-size="20" fill="#14181a">Replay 23 June 2026</text></g>`;
+  g += `<g id="play" role="button" tabindex="0" aria-label="Replay a bad day on the grid" class="ctl"><rect x="588" y="786" width="248" height="52" rx="4" class="hit" fill="#0000"/><circle cx="613" cy="812" r="21" fill="url(#bz)" stroke="${K}" stroke-width="2"/><g class="push"><circle cx="613" cy="812" r="15" fill="#1f5a3c" stroke="${K}" stroke-width="2"/><path d="M608 804l13 8l-13 8z" fill="#f4ecd6"/></g><text x="643" y="818" font-size="20" fill="#14181a">Replay a bad day</text></g>`;
 
   // ----- In front of us: the canary, the log book, the telephone, and our own hands
   g += canary(F, L) + `<g transform="translate(-20 0)">`;
@@ -572,7 +602,7 @@ function book(s) {
     const g = n.group, asks = g.filter(q => !q.off), on = asks.find(q => (q.until || q.t + DAY) > s.t && !stoodDown(q, all, s.t)), max = Math.max(0, ...asks.map(q => q.mw || 0)), end = g.find(q => q.off), span = q => `${hm(q.from)} to ${hm(q.until)}`;
     const line = q => `<li><b>${ymd(q.t) === ymd(n.when) ? "" : dm(q.t) + ", "}${hm(q.t)}</b> ${q.off ? "Called off" : `Wants ${q.mw ? q.mw.toLocaleString("en-GB") + "MW" : ""} more`}${q.from ? ` for ${span(q)}` : ""}.${words(q)}</li>`;
     return `<li>${at}<div><span class="chip ${on ? "tight" : "over"}">${on ? "Tight" : "Tight, now over"}</span><h3>Short of spare power for ${day(n.when)}</h3><p>${asks.length ? `NESO wanted a thicker safety cushion${max ? `: up to ${max.toLocaleString("en-GB")}MW more, or ${size(max)}` : ""}. ` : ""}${on ? "The request is still live." : end ? `It called this off at ${hm(end.t)}.` : "The hours have passed."} It isn't a blackout warning.</p><details><summary>${g.length === 1 ? "The message" : `All ${g.length} messages`}</summary><ol>${g.map(line).join("")}</ol></details></div></li>`;
-  }).join("") || `<li><time>${hm(s.t)}</time><div><h3>Nothing posted yet</h3><p>${s.mode === "replay" ? "No public notice so far this evening." : "No notices in the last two weeks."}</p></div></li>`);
+  }).join("") || `<li><time>${hm(s.t)}</time><div><h3>Nothing posted yet</h3><p>${s.mode === "replay" ? "No public notice so far." : "No notices in the last two weeks."}</p></div></li>`);
 }
 
 /* ---------- The eight checks ----------
@@ -733,8 +763,8 @@ const put = (id, html) => { if (put[id] !== html) $(id).innerHTML = put[id] = ht
 // A source plate: what kind of number, who it's from, how fresh, and the raw data itself
 const rawLinks = (raw, find) => [].concat(raw).map((u, i, a) => { const k = keyOf(u); return `<a href="${esc(u)}"${k ? ` data-key="${k}"${find ? ` data-find="${esc(find)}"` : ""}` : ""}>${a.length > 1 ? ["Raw data 1", "Raw data 2"][i] : "Raw data"}</a>${k ? `<button class="kb" type="button" aria-label="What the raw data means">?</button>` : ""}`; }).join(", ");
 function plateText(s, name, kind, who, every, link, find) {
-  const past = s.mode === "replay", got = s.got?.[name], raw = link || (past ? JUNE.raw[name] : s.raw?.[name]);
-  const when = past ? "Recorded that evening." : got ? `Last read ${hm(got)}.` : s.mode === "live" || SAVED[name] == null ? "Not read yet." : `Saved ${dm(SAVED.t)}, ${hm(SAVED.t)}.`;
+  const past = s.mode === "replay", got = s.got?.[name], raw = link || (past ? RP.raw[name] : s.raw?.[name]);
+  const when = past ? "Recorded on the day." : got ? `Last read ${hm(got)}.` : s.mode === "live" || SAVED[name] == null ? "Not read yet." : `Saved ${dm(SAVED.t)}, ${hm(SAVED.t)}.`;
   const links = raw ? " " + rawLinks(raw, link && find) : "";
   return `<b>${kind}</b>${who} ${every} ${when}${links}`;
 }
@@ -748,7 +778,7 @@ function plates(s) {
 function source(s) {
   const last = s.freq.at(-1)?.t, el = $("src"); el.dataset.mode = s.mode;
   $("srcText").textContent = s.mode === "live" ? (Date.now() - last > 5 * MIN ? `The live feed is running late. Last reading ${hm(last)}.` : `Live. Last reading ${hms(last)}.`)
-    : s.mode === "replay" ? "Replay of 23 June 2026, from that evening's public data."
+    : s.mode === "replay" ? RP.note
     : s.mode === "lost" ? `Can't reach the live feed. Showing readings from ${dm(last)}, ${hm(last)}.` : `Saved readings from ${dm(last)}, ${hm(last)}. Connecting to the live feed…`;
 }
 
@@ -803,9 +833,9 @@ $("bird").onclick = () => { if ($("scene").dataset.state === "0") sing(); }; // 
 for (const id of ["bell", "play", "bird"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $(id).onclick(); } });
 let at = 0, timer = 0; const LAST = 254;
 function show(i) {
-  at = i; const t = JUNE.start + i * MIN + 3e4, H = JUNE.mix.filter(q => q.t <= t), m = H.at(-1), by = {};
-  for (const [st, pub, mw] of JUNE.spare) if (pub <= t && st >= t - 30 * MIN && (!by[st] || pub > by[st].pub)) by[st] = { t: st, pub, mw };
-  paint({ mode: "replay", t, freq: JUNE.freq.filter(q => q[0] <= t).map(([t, hz]) => ({ t, hz })), mix: m.v, mixT: m.t, hist: H, solar: JUNE.solar.filter(q => q.t <= t).at(-1), spare: Object.values(by).sort((a, b) => a.mw - b.mw)[0], notices: JUNE.notices.map(n => read(n[1], n[2], n[0])).filter(n => n.t <= t) });
+  at = i; const t = RP.t0 + i * RP.step, H = RP.mix.filter(q => q.t <= t), m = H.at(-1), by = {};
+  for (const [st, pub, mw] of RP.spare) if (pub <= t && st >= t - 30 * MIN && (!by[st] || pub > by[st].pub)) by[st] = { t: st, pub, mw };
+  paint({ mode: "replay", t, freq: RP.freq.filter(q => q[0] <= t).map(([t, hz]) => ({ t, hz })), mix: m.v, mixT: m.t, hist: H, solar: RP.solar.filter(q => q.t <= t).at(-1), spare: Object.values(by).sort((a, b) => a.mw - b.mw)[0], notices: RP.notices.map(n => read(n[1], n[2], n[0])).filter(n => n.t <= t) });
 }
 // Each step: minute after 17:30, what to spotlight on the desk (an id, or a box in the scene's own units),
 // what to spotlight instead when that part of the desk is cut off on a narrow screen (null: no spotlight), and what to say.
@@ -824,6 +854,19 @@ const TOUR = [
   [180, "w-emergency", null, "Frequency is back to normal. The emergency order is still in force."],
   [238, "w-emergency", null, "The emergency order is cancelled. Nobody was cut off."]
 ];
+JUNE.tour = TOUR;
+const GASWIND = [912, 270, 156, 104];
+AUG.tour = [
+  [120, SIGN, [380, 128, 466, 78], "A stormy Friday, just before 5pm. Every check is clear. The frequency line in this replay joins the key points in NESO's official report, so it's smoother than the real thing."],
+  [153, DIAL, null, "Lightning hits a power line north of London. It's cleared in a fraction of a second, as designed, but about 150MW of small generators switch off."],
+  [178, DIAL, null, "Within a second of the strike, Hornsea wind farm drops from 799MW to 62MW, Little Barford power station loses 244MW, and 350MW more of small generators switch off. Frequency falls to 49.1Hz, below the legal limit. Grid Canary would go straight to critical."],
+  [198, DIAL, null, "The backup kicks in, and frequency steadies at 49.2Hz. But all the backup NESO had available is now in use."],
+  [211, DIAL, null, "A second unit at Little Barford trips, taking 210MW. There's nothing left to catch it."],
+  [229, DIAL, null, "Frequency hits 48.8Hz, 76 seconds after the lightning. Automatic cuts switch off 931MW of demand, more than 1.1 million customers, to save the rest of the grid."],
+  [435, DIAL, null, "Frequency is back to 50Hz, under five minutes after the strike. Customers are reconnected over the next 40 minutes, the last by 17:37."],
+  [600, GASWIND, null, "Only now do the five-minute power figures catch up: wind down 859MW and the big gas plants down 375MW, while pumped storage is up 645MW as the backup kicked in."],
+  [600, SIGN, [380, 128, 466, 78], "From normal to automatic cuts took 76 seconds, with no warning sign in the public data. Grid Canary can't predict a lightning strike. Its job is to tell you within a minute or two that something has happened."]
+];
 let step = -1, goTimer = 0;
 function rectOf(t) {
   if (Array.isArray(t)) { const m = $("scene").getScreenCTM(), a = new DOMPoint(t[0], t[1]).matrixTransform(m), b = new DOMPoint(t[0] + t[2], t[1] + t[3]).matrixTransform(m); return { left: a.x, top: a.y, right: b.x, bottom: b.y, width: b.x - a.x, height: b.y - a.y }; }
@@ -831,7 +874,7 @@ function rectOf(t) {
 }
 // On a narrow screen the sides of the desk are cut off. Then the step uses its stand-in, or no spotlight at all
 const onDesk = r => { const st = $("stage").getBoundingClientRect(); return r && r.width > 0 && r.left >= Math.max(0, st.left) - 2 && r.right <= Math.min(innerWidth, st.right) + 2; };
-const target = () => { const [, a, b] = TOUR[step], r = rectOf(a); if (onDesk(r)) return r; const q = b && rectOf(b); return onDesk(q) ? q : null; };
+const target = () => { const [, a, b] = RP.tour[step], r = rectOf(a); if (onDesk(r)) return r; const q = b && rectOf(b); return onDesk(q) ? q : null; };
 function place() {
   if (step < 0 || $("tour").hidden) return; const r = target(), sp = $("spot"), co = $("callout"), pad = 8, gap = 14, cw = co.offsetWidth, ch = co.offsetHeight;
   $("tour").classList.toggle("nospot", !r);
@@ -847,25 +890,30 @@ function place() {
 function bring() { const r = target(); if (r && (r.top < 50 || r.bottom > innerHeight - 20)) scrollTo({ top: Math.max(0, scrollY + r.top - Math.min(110, innerHeight * .14)), behavior: calm ? "auto" : "smooth" }); }
 // Moving on runs the clock forward quickly, then stops and waits. Nothing moves while you read.
 function goTo(n) {
-  clearInterval(goTimer); step = n; const to = TOUR[n][0], from = at;
-  const done = () => { show(to); $("ctime").textContent = hm(JUNE.start + to * MIN + 3e4); $("cstep").textContent = `Step ${n + 1} of ${TOUR.length}`; $("ctext").textContent = TOUR[n][3]; $("cback").disabled = n === 0; $("cnext").textContent = n === TOUR.length - 1 ? "Finish" : "Next"; bring(); $("tour").classList.remove("moving"); place(); setTimeout(place, 500); };
+  clearInterval(goTimer); step = n; const to = RP.tour[n][0], from = at;
+  const done = () => { show(to); $("ctime").textContent = RP.clock(RP.t0 + to * RP.step); $("cstep").textContent = `Step ${n + 1} of ${RP.tour.length}`; $("ctext").textContent = RP.tour[n][3]; $("cback").disabled = n === 0; $("cnext").textContent = n === RP.tour.length - 1 ? "Finish" : "Next"; bring(); $("tour").classList.remove("moving"); place(); setTimeout(place, 500); };
   if (calm || to - from < 2) return done();
   $("tour").classList.add("moving"); let k = 0; const frames = Math.min(14, to - from);
   goTimer = setInterval(() => { k++; show(Math.round(from + (to - from) * k / frames)); if (k >= frames) { clearInterval(goTimer); done(); } }, 60);
 }
-function closeTour() { clearInterval(goTimer); step = -1; replaying = false; $("tour").hidden = true; $("tour").classList.remove("moving"); paint(now); $("play").focus(); }
-$("play").onclick = () => { replaying = true; $("tour").hidden = false; show(0); goTo(0); $("cnext").focus(); };
-$("cnext").onclick = () => step < TOUR.length - 1 ? goTo(step + 1) : closeTour();
+function closeTour() { clearInterval(goTimer); step = -1; replaying = false; $("tour").hidden = true; $("tour").classList.remove("moving", "picking"); paint(now); $("play").focus(); }
+// The desk's button opens a choice of two days; the box sits in the middle of the screen until you pick
+function placePick() { const co = $("callout"); co.style.top = Math.max(10, (innerHeight - co.offsetHeight) / 2) + "px"; co.style.left = (innerWidth - co.offsetWidth) / 2 + "px"; }
+function startTour(r) { RP = r; at = 0; replaying = true; $("tour").classList.remove("picking"); $("callout").setAttribute("aria-label", r.note); show(0); goTo(0); $("cnext").focus(); }
+$("play").onclick = () => { step = -1; $("tour").hidden = false; $("tour").classList.add("picking", "nospot"); placePick(); $("pj").focus(); };
+$("pj").onclick = () => startTour(JUNE);
+$("pa").onclick = () => startTour(AUG);
+$("cnext").onclick = () => step < RP.tour.length - 1 ? goTo(step + 1) : closeTour();
 $("cback").onclick = () => { if (step > 0) goTo(step - 1); };
 $("cclose").onclick = closeTour;
-document.addEventListener("keydown", e => { if ($("tour").hidden) return; if (e.key === "ArrowRight") $("cnext").click(); else if (e.key === "ArrowLeft") $("cback").click(); else if (e.key === "Escape") closeTour(); });
+document.addEventListener("keydown", e => { if ($("tour").hidden) return; if ($("tour").classList.contains("picking")) { if (e.key === "Escape") closeTour(); return; } if (e.key === "ArrowRight") $("cnext").click(); else if (e.key === "ArrowLeft") $("cback").click(); else if (e.key === "Escape") closeTour(); });
 addEventListener("scroll", place, { passive: true });
 
 $("bell").onclick = () => { sound = !sound; $("bellT").textContent = sound ? "Sound is on" : "Sound is off"; $("bell").setAttribute("aria-pressed", sound); if (sound) try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); ding(1); } catch {} try { if (sound && Notification.permission === "default") Notification.requestPermission(); } catch {} };
 
 paint(now);
 for (const n in jobs) run(n);
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => replaying ? (show(at), place()) : recorder(now), 150); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => $("tour").classList.contains("picking") ? placePick() : replaying ? (show(at), place()) : recorder(now), 150); });
 </script>
 </body>
 </html>
