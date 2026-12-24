@@ -167,6 +167,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 .board li{scroll-margin-top:12px}
 
 /* Cables */
+.netbig{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:12px 0 0}.netbig b{font:600 3.2rem/1 var(--cond);color:var(--brass-lt)}.netbig span{font-weight:600;font-size:1.12rem}
 .cabs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:11px}
 .cabs li{display:grid;grid-template-columns:5.9em minmax(0,1fr) 5.7em;gap:12px;align-items:center}
 .cabs b{font:600 1.08rem/1 var(--cond);color:var(--brass-lt);text-align:right}
@@ -254,6 +255,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 
   <section class="slab cabl" aria-labelledby="m">
     <h2 id="m">The cables to our neighbours</h2>
+    <p class="netbig"><b id="netNum"></b><span id="netWay"></span></p>
     <p class="lede" id="net"></p>
     <ul class="cabs" id="cabs"></ul>
     <p class="axis">Left of the line is power going out. Right is power coming in.</p>
@@ -440,7 +442,7 @@ function buildScene() {
   g += `<circle cx="1030" cy="184" r="51" fill="url(#bz)" stroke="${K}" stroke-width="2.5"/><circle cx="1030" cy="184" r="44" fill="#f4ecd6" stroke="${K}" stroke-width="2"/>`;
   for (let i = 0; i < 12; i++) g += L(`M${polar(1030, 184, 40, i * 30)}L${polar(1030, 184, i % 3 ? 35 : 30, i * 30)}`, i % 3 ? 1.8 : 3.4, "#1c1a16");
   g += `<path id="ckh" d="M1027.5 190L1029 159h2l1.5 31z" fill="#1c1a16"/><path id="ckm" d="M1028.2 193L1029.2 148h1.6l1 45z" fill="#1c1a16"/><circle cx="1030" cy="184" r="4" fill="#1c1a16"/><text x="1030" y="258" text-anchor="middle" font-size="19" fill="#ecd091">What's feeding the grid</text>`;
-  ["Gas", "Wind", "Nuclear", "Biomass", "Solar", "Imports"].forEach((n, i) => { const x = 950 + i % 3 * 80, y = 302 + (i / 3 | 0) * 104; g += `<circle cx="${x}" cy="${y}" r="33" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="27" fill="#f4ecd6" stroke="${K}" stroke-width="1.6"/><path d="${arc(x, y, 21, -115, 115)}" fill="none" stroke="#1c1a16" stroke-width="1.6"/>`; for (let k = 0; k <= 5; k++) g += L(`M${polar(x, y, 21, -115 + k * 46)}L${polar(x, y, 16, -115 + k * 46)}`, 1.6, "#1c1a16"); g += `<path class="needle" id="sd${i}" style="transform-origin:${x}px ${y}px;transform:rotate(-115deg)" d="M${x - 1.6} ${y + 6}L${x - .6} ${y - 20}h1.2L${x + 1.6} ${y + 6}z" fill="#b52a18"/><circle cx="${x}" cy="${y}" r="3.4" fill="#1c1a16"/><text x="${x}" y="${y + 50}" text-anchor="middle" font-size="16.5" fill="#d8d5cb">${n}</text><text x="${x}" y="${y + 68}" text-anchor="middle" font-size="17" fill="#ecd091" id="sv${i}"></text>`; });
+  ["Gas", "Wind", "Nuclear", "Biomass", "Solar", "Net imports"].forEach((n, i) => { const x = 950 + i % 3 * 80, y = 302 + (i / 3 | 0) * 104; g += `<circle cx="${x}" cy="${y}" r="33" fill="url(#bz)" stroke="${K}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="27" fill="#f4ecd6" stroke="${K}" stroke-width="1.6"/><path d="${arc(x, y, 21, -115, 115)}" fill="none" stroke="#1c1a16" stroke-width="1.6"/>`; for (let k = 0; k <= 5; k++) g += L(`M${polar(x, y, 21, -115 + k * 46)}L${polar(x, y, 16, -115 + k * 46)}`, 1.6, "#1c1a16"); g += `<path class="needle" id="sd${i}" style="transform-origin:${x}px ${y}px;transform:rotate(-115deg)" d="M${x - 1.6} ${y + 6}L${x - .6} ${y - 20}h1.2L${x + 1.6} ${y + 6}z" fill="#b52a18"/><circle cx="${x}" cy="${y}" r="3.4" fill="#1c1a16"/><text x="${x}" y="${y + 50}" text-anchor="middle" font-size="16.5" fill="#d8d5cb">${n}</text><text x="${x}" y="${y + 68}" text-anchor="middle" font-size="17" fill="#ecd091" id="sv${i}"></text>`; });
 
   // ----- The desk: a steel console curving round us, and walnut under our hands
   g += F("M-20 612L318 514L292 846L-20 930Z", "url(#con1)", 2.5) + F("M1220 612L882 514L908 846L1220 930Z", "url(#con1)", 2.5) + F("M318 514H882L908 846H292Z", "url(#con0)", 2.5);
@@ -458,7 +460,7 @@ function buildScene() {
   g += R(346, 78, 508, 46, "#101214", 1) + `<text x="600" y="115" text-anchor="middle" font-size="44" fill="#f0d798" stroke="#2c1d08" stroke-width=".8" style="font-family:Federo,sans-serif;font-weight:400" textLength="268">Grid Canary</text><path d="M362 101h92M746 101h92" stroke="#c4964a" stroke-width="2"/><path d="M370 94h76M370 108h76M754 94h76M754 108h76" stroke="#6f5020" stroke-width="1.6"/>`;
   g += R(346, 130, 508, 74, "#0c0e0f", 5, 2.5) + `<rect x="352" y="136" width="496" height="62" rx="3" class="glass"/><text id="sgT" x="600" y="167" text-anchor="middle" font-size="31" class="sgt" style="font-family:Federo,sans-serif;font-weight:400"></text><text id="sgS" x="600" y="189" text-anchor="middle" font-size="18" class="sgt"></text>`;
   g += R(346, 212, 262, 288, "#0c0e0f", 3, 2.5) + `<rect x="352" y="218" width="250" height="276" fill="#12171a" stroke="#c4964a" stroke-width="2"/>`;
-  g += `<svg x="354" y="220" width="246" height="272" viewBox="-26 0 512 566"><path d="${MAP.near}${MAP.ni}" fill="#242b30" stroke="#5c666e" stroke-width="1.4"/><path d="${MAP.gb}" fill="url(#gb)" stroke="#fff0c4" stroke-width="1.6" class="lit"/><g id="cables"></g><text x="-10" y="52" font-size="37" fill="#d8d5cb" id="nt1"></text><text x="-10" y="94" font-size="42" fill="#ecd091" id="nt2"></text></svg>`;
+  g += `<svg x="354" y="220" width="246" height="272" viewBox="-26 0 512 566"><path d="${MAP.near}${MAP.ni}" fill="#242b30" stroke="#5c666e" stroke-width="1.4"/><path d="${MAP.gb}" fill="url(#gb)" stroke="#fff0c4" stroke-width="1.6" class="lit"/><g id="cables"></g><text x="-10" y="42" font-size="37" fill="#d8d5cb" id="nt1"></text><text x="-10" y="98" font-size="58" fill="#ecd091" id="nt2"></text></svg>`;
   g += heroSvg(634, 208, 206);
   g += R(630, 418, 214, 46, "#0c0e0f", 4);
   for (let i = 0; i < 4; i++) { const x = 640 + i * 38 + (i > 1 ? 10 : 0); g += `<rect x="${x}" y="423" width="34" height="36" rx="3" fill="url(#drum)" stroke="#6f5020" stroke-width="1.6"/><text x="${x + 17}" y="451" text-anchor="middle" font-size="30" fill="#fff" id="dr${i}"></text>`; }
@@ -525,7 +527,7 @@ function dress(s, C, fresh, top, title, sub) {
   const f = s.freq.at(-1); if (f) { turnHero(f.hz); [...f.hz.toFixed(2).replace(".", "")].forEach((n, i) => say("dr" + i, n)); say("rd", (fresh ? "Last reading " : dm(f.t) + ", ") + hms(f.t)); }
   const h = sunHeight(s.t), sky = h > 6 ? ["#6f9ab8", "#d5dfd6"] : h > -7 ? ["#33426b", "#e5914f"] : ["#0a1222", "#2b3f5c"]; $("sk0").setAttribute("stop-color", sky[0]); $("sk1").setAttribute("stop-color", sky[1]); $("stars").setAttribute("opacity", h > -4 ? 0 : 1); $("town").setAttribute("opacity", h > 3 ? 0 : 1);
   const [H, M] = hm(s.mode === "replay" ? s.t : Date.now()).split(":").map(Number); $("ckh").setAttribute("transform", `rotate(${H % 12 * 30 + M / 2} 1030 184)`); $("ckm").setAttribute("transform", `rotate(${M * 6} 1030 184)`);
-  const m = s.mix; if (m) { CABLES.forEach((n, i) => { const v = Object.entries(MAP.cables).reduce((a, [k, c]) => a + (c.c === n ? m[k] || 0 : 0), 0); $("cb" + i).style.transform = `rotate(${Math.max(-1, Math.min(1, v / 4000)) * 115}deg)`; say("cv" + i, Math.abs(v) < 15 ? "idle" : (v > 0 ? "in " : "out ") + gw(v)); }); const net = Object.keys(MAP.cables).reduce((a, k) => a + (m[k] || 0), 0); [(m.CCGT || 0) + (m.OCGT || 0), m.WIND, m.NUCLEAR, m.BIOMASS, s.solar?.mw, net].forEach((v, i) => { $("sd" + i).style.transform = `rotate(${-115 + Math.min(1, Math.max(0, (v || 0) / 20000)) * 230}deg)`; say("sv" + i, v == null ? "–" : v < -20 ? "out " + gw(v) : gw(v)); }); say("nt1", Math.abs(net) < 50 ? "Cables" : net > 0 ? "Taking in" : "Sending out"); say("nt2", Math.abs(net) < 50 ? "level" : gw(net)); }
+  const m = s.mix; if (m) { CABLES.forEach((n, i) => { const v = Object.entries(MAP.cables).reduce((a, [k, c]) => a + (c.c === n ? m[k] || 0 : 0), 0); $("cb" + i).style.transform = `rotate(${Math.max(-1, Math.min(1, v / 4000)) * 115}deg)`; say("cv" + i, Math.abs(v) < 15 ? "idle" : (v > 0 ? "in " : "out ") + gw(v)); }); const net = Object.keys(MAP.cables).reduce((a, k) => a + (m[k] || 0), 0); [(m.CCGT || 0) + (m.OCGT || 0), m.WIND, m.NUCLEAR, m.BIOMASS, s.solar?.mw, net].forEach((v, i) => { $("sd" + i).style.transform = `rotate(${-115 + Math.min(1, Math.max(0, (v || 0) / 20000)) * 230}deg)`; say("sv" + i, v == null ? "–" : v < -20 ? "out " + gw(v) : gw(v)); }); say("nt1", Math.abs(net) < 50 ? "In and out" : net > 0 ? "Net imports" : "Net exports"); say("nt2", Math.abs(net) < 50 ? "Even" : gw(net)); }
   const n = s.notices.filter(q => q.t <= s.t).sort((a, b) => b.t - a.t)[0], l = !n ? ["No notices yet", ""] : n.kind === "margin" ? (n.off ? ["Margin notice", "called off"] : ["Margin notice", n.mw ? `${n.mw.toLocaleString("en-GB")}MW short` : "issued"])
     : ({ order: n.off ? ["Emergency order", "lifted"] : ["EMERGENCY ORDER", "issued"], help: ["Britain asks for", "emergency power"], neighbour: ["A neighbour asks", "Britain for help"], recall: ["Equipment called", "back early"], it: ["Computer problem", "at NESO"], web: ["A data page", "isn't working"], demand: ["DEMAND WARNING", "read below"] })[n.kind] || ["Unfamiliar notice", "read below"];
   say("tp1", n ? `${dm(n.t)}, ${hm(n.t)}` : "NESO"); say("tp2", l[0]); say("tp3", l[1]);
@@ -546,7 +548,7 @@ function recorder(s) {
 }
 
 const CABLES = ["France", "Belgium", "Netherlands", "Denmark", "Norway", "Ireland"];
-function flows(mix) {
+function flows(mix, solar) {
   let g = ""; const by = {};
   for (const [k, { c, a, b }] of Object.entries(MAP.cables)) {
     const mw = mix[k] ?? 0; by[c] = (by[c] || 0) + mw;
@@ -558,7 +560,11 @@ function flows(mix) {
   put("cables", g);
   put("cabs", CABLES.map(c => { const v = by[c] || 0, w = Math.min(50, Math.abs(v) / 4000 * 50).toFixed(1); return `<li><span>${c}</span><span class="bar"><i class="${v < 0 ? "out" : ""}" style="${v < 0 ? "right" : "left"}:50%;width:${w}%"></i></span><b>${Math.abs(v) < 15 ? "idle" : (v > 0 ? "in " : "out ") + gw(v)}</b></li>`; }).join(""));
   const net = Object.values(by).reduce((a, b) => a + b, 0);
-  say("net", Math.abs(net) < 50 ? "In and out are about even right now." : net > 0 ? `Overall, Britain is taking in ${gw(net)}.` : `Overall, Britain is sending out ${gw(net)}.`);
+  // Net = everything coming in, minus everything going out. The share is of all power feeding the grid, solar included.
+  const all = Object.keys(MAP.cables).map(k => mix[k] || 0), into = all.reduce((a, v) => a + Math.max(0, v), 0), out = into - net, even = Math.abs(net) < 50;
+  const feed = solar && net > 0 ? net + solar.mw + Object.entries(mix).reduce((a, [k, v]) => a + (k.startsWith("INT") ? 0 : Math.max(0, v || 0)), 0) : 0;
+  say("netNum", even ? "Even" : gw(net)); say("netWay", even ? "in and out about match" : net > 0 ? "net imports: Britain is taking in more than it sends out" : "net exports: Britain is sending out more than it takes in");
+  say("net", `${gw(into)} coming in, ${gw(out)} going out.` + (feed && !even ? ` Net imports are about ${Math.round(net / feed * 100)}% of the power feeding the grid.` : ""));
   return net;
 }
 
@@ -746,14 +752,14 @@ function paint(s) {
     $("fstate").textContent = `${f.toFixed(2)}Hz: ` + (f < 49.5 || f > 50.5 ? "outside the legal limits" : f < 49.8 ? "low, so demand is beating supply" : f > 50.2 ? "high, so supply is beating demand" : "in the normal range"); }
   recorder(s);
   board(s);
-  if (s.mix) mixture(s.mix, flows(s.mix), s.mixT, s.solar);
+  if (s.mix) mixture(s.mix, flows(s.mix, s.solar), s.mixT, s.solar);
   book(s);
   plates(s);
   source(s);
 }
 function mixture(m, net, t, sun) {
   const g = k => k.reduce((a, x) => a + (m[x] || 0), 0);
-  const rows = [["Gas", g(["CCGT", "OCGT"])], ["Wind", g(["WIND"])], ["Nuclear", g(["NUCLEAR"])], ["Biomass", g(["BIOMASS"])], ["Water, including pumped storage", g(["NPSHYD", "PS"])], ["Other, including batteries", g(["OTHER"])], ["Coal and oil", g(["COAL", "OIL"])], ["Imports, after exports", net], ["Solar (estimate)", sun ? sun.mw : 0, 1]].filter(r => r[1] >= 20).sort((a, b) => b[1] - a[1]), top = Math.max(1, rows[0]?.[1] || 1);
+  const rows = [["Gas", g(["CCGT", "OCGT"])], ["Wind", g(["WIND"])], ["Nuclear", g(["NUCLEAR"])], ["Biomass", g(["BIOMASS"])], ["Water, including pumped storage", g(["NPSHYD", "PS"])], ["Other, including batteries", g(["OTHER"])], ["Coal and oil", g(["COAL", "OIL"])], ["Net imports", net], ["Solar (estimate)", sun ? sun.mw : 0, 1]].filter(r => r[1] >= 20).sort((a, b) => b[1] - a[1]), top = Math.max(1, rows[0]?.[1] || 1);
   $("bars").innerHTML = rows.map(([n, v, est]) => `<li><span>${n}</span><b>${gw(v)}</b><div class="slot"><i${est ? ' class="est"' : ""} style="width:${(v / top * 100).toFixed(1)}%"></i></div></li>`).join("");
   $("mixCap").innerHTML = `At ${hm(t)}. ${sun ? `The striped bar is an estimate for ${hm(sun.t)}.` : "Solar is missing until its estimate loads."} Most solar is on roofs and small farms with no live meter.`;
 }
@@ -770,7 +776,7 @@ function plateText(s, name, kind, who, every, link, find) {
 }
 function plates(s) {
   put("s-freq", plateText(s, "freq", "Measured", "By NESO, through Elexon.", "Every 15 seconds."));
-  put("s-map", plateText(s, "mix", "Measured", "By NESO, through Elexon. Grid Canary adds up the cables for each country.", "Every 5 minutes."));
+  put("s-map", plateText(s, "mix", "Measured", "By NESO, through Elexon. Grid Canary adds up the cables for each country, and takes exports from imports for the net figure.", "Every 5 minutes."));
   put("s-mix", plateText(s, "mix", "Measured", "All but solar: by NESO, through Elexon.", "Every 5 minutes.") + "<br>" + plateText(s, "solar", "Estimate", "Solar: by Sheffield Solar.", "Every half hour."));
   put("s-log", plateText(s, "notices", "Published", "By NESO, through Elexon.", "As NESO posts them."));
 }
