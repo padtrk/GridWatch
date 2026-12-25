@@ -108,6 +108,16 @@ figure{margin:0;min-width:0}
 .dem figure{margin-top:14px}.dem .paper{touch-action:pan-y;cursor:crosshair}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-weight:600}.lgd span{display:flex;align-items:center;gap:8px}
 .lgd i{width:30px;height:0;border-top:4px solid #ff8a70}.lgd .p i{border-top:4px dashed #f4ecd6}
+.pips{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}.pips i{width:9px;height:9px;border-radius:50%;border:1px solid var(--brass-lt)}.pips .y{background:var(--brass-lt)}
+.also{margin:4px 0 0;padding-left:18px}.flags .also li{all:revert;margin-top:4px;font-size:.98rem}#why a{color:inherit}
+.bars b small{font-size:.92rem;opacity:.8;margin-left:8px}
+.chain{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:26px}.chain li{position:relative;display:flex;flex-direction:column;background:#ffffff0a;border:1px solid #ffffff2e;border-top:4px solid var(--brass-lt);border-radius:3px;padding:12px 13px 13px;min-width:0}
+.chain li+li:before{content:"";position:absolute;left:50%;top:-22px;width:20px;height:18px;background:var(--brass-lt);clip-path:polygon(0 35%,55% 35%,55% 8%,100% 50%,55% 92%,55% 65%,0 65%);transform:translateX(-50%) rotate(90deg)}
+.chain h3{font-size:1.02rem;color:var(--dim)}.chain b.n{font:600 1.75rem/1.1 var(--cond);color:var(--brass-lt);margin-top:5px}.chain p{margin:6px 0 0;font-size:.97rem}.chain .fit{margin-top:auto;padding-top:10px;font-weight:600;font-size:.92rem}.chain .no{color:#ffb38a}.chain a{color:inherit;font-weight:400}
+.sums{list-style:none;padding:0;margin:8px 0 0;font-size:.93rem}.chain .sums li{all:unset;display:grid;grid-template-columns:1fr auto;gap:8px;padding:2px 0}.chain .sums li:before{content:none}.sums b{font:600 1rem/1.2 var(--cond);color:var(--brass-lt)}.sums .dn b{color:#ffb38a}
+#stPick button[aria-pressed=true],#stPick button:hover{border-color:var(--brass-lt)}#stPick button[aria-pressed=true]{color:var(--brass-lt)}
+.pays{display:grid;gap:22px;margin-top:16px}.pays h3{font:600 1.15rem/1.2 var(--cond)}.pays .tot{font:600 1.9rem/1.1 var(--cond);color:var(--brass-lt);margin:4px 0 0}.pays ul{list-style:none;padding:0;margin:8px 0 0}.pays li{display:grid;grid-template-columns:1fr auto;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff1c}.pays li small{color:var(--dim)}.pays li b{font:600 1.08rem/1.3 var(--cond);color:var(--brass-lt)}
+.pay details{margin-top:18px}.pay details li{margin-top:8px}.pay details ul{padding-left:20px;max-width:66ch}
 .pri figure{margin-top:16px}.pri .paper{touch-action:pan-y;cursor:crosshair}.pri h3{font:600 1.25rem/1.2 var(--cond);margin:26px 0 0}
 .pkey{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:7px 26px}
 .pkey li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid #ffffff1c;padding-bottom:6px}.pkey i{width:16px;height:16px;border-radius:2px;border:1px solid #f4ecd6}.pkey b{font:600 1.08rem/1 var(--cond);color:var(--brass-lt)}
@@ -232,7 +242,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 }
 @media(min-width:1000px){
   .stage{aspect-ratio:1200/950}main{grid-template-columns:repeat(12,1fr);gap:16px;padding-top:22px}
-  .work,.alerts,.dem,.pri{grid-column:1/-1}.board{grid-template-columns:repeat(4,minmax(0,1fr))}.freq,.log{grid-column:span 7}.cabl,.mix{grid-column:span 5}
+  .work,.alerts,.dem,.pri,.story,.pay{grid-column:1/-1}.chain{grid-template-columns:repeat(5,minmax(0,1fr));gap:0 26px}.chain li+li:before{left:-24px;top:50%;transform:translateY(-50%)}.pays{grid-template-columns:1fr 1fr}.board{grid-template-columns:repeat(4,minmax(0,1fr))}.mix,.log{grid-column:span 7}.cabl,.freq{grid-column:span 5}
 }
 @media(prefers-reduced-motion:reduce){.flow{animation:none}.slot i,#scene,#scene *{transition:none!important;animation:none!important}}
 </style>
@@ -250,7 +260,32 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 <main>
   <section class="slab alerts" id="alerts" aria-labelledby="al" hidden>
     <h2 id="al">What's been flagged</h2>
+    <p class="lede" id="alN"></p>
     <ul class="flags" id="flags"></ul>
+  </section>
+
+  <section class="slab story" id="story" aria-labelledby="st">
+    <h2 id="st">How it all connects</h2>
+    <p class="state" id="stHead"></p>
+    <div class="scroll" id="stPick" role="group" aria-label="Compare with"><button class="ghost" type="button" data-h="3" aria-pressed="true">Against 3 hours earlier</button><button class="ghost" type="button" data-h="6" aria-pressed="false">6 hours earlier</button><button class="ghost" type="button" data-h="24" aria-pressed="false">Same time yesterday</button></div>
+    <ol class="chain" id="chain"></ol>
+    <p class="lede">The amounts are measured or estimated. The links between them are how the grid usually behaves, checked against today's figures by fixed rules, not AI. They're leads to ask about, not proof of what caused what.</p>
+  </section>
+
+  <section class="slab mix" aria-labelledby="x">
+    <h2 id="x">What's feeding the grid</h2>
+    <p class="lede" id="mixCap"></p>
+    <ul class="bars" id="bars"></ul>
+    <div class="from" id="s-mix"></div>
+  </section>
+
+  <section class="slab cabl" aria-labelledby="m">
+    <h2 id="m">The cables to our neighbours</h2>
+    <p class="netbig"><b id="netNum"></b><span id="netWay"></span></p>
+    <p class="lede" id="net"></p>
+    <ul class="cabs" id="cabs"></ul>
+    <p class="axis">Left of the line is power going out. Right is power coming in.</p>
+    <div class="from" id="s-map"></div>
   </section>
 
   <section class="slab work" aria-labelledby="d">
@@ -273,10 +308,10 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
     <h2 id="pq">What power costs, and where it's coming from</h2>
     <p class="netbig"><b id="priNum"></b><span id="priWay"></span></p>
     <p class="lede" id="priUnit"></p>
-    <figure><div class="paper" id="priRec"></div><figcaption id="priCap" aria-live="off"></figcaption></figure>
-    <div class="scroll"><button class="ghost" id="priBack" type="button">Earlier</button><button class="ghost" id="priFwd" type="button">Later</button><button class="ghost" id="priNow" type="button">Back to now</button></div>
     <h3 id="priWhen"></h3>
     <ul class="pkey" id="priKey"></ul>
+    <figure><div class="paper" id="priRec"></div><figcaption id="priCap" aria-live="off"></figcaption></figure>
+    <div class="scroll"><button class="ghost" id="priBack" type="button">Earlier</button><button class="ghost" id="priFwd" type="button">Later</button><button class="ghost" id="priNow" type="button">Back to now</button></div>
     <div id="priNext"></div>
     <div id="priCmp"></div>
     <details><summary>Why the price goes up and down</summary>
@@ -291,28 +326,27 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
     <div class="from" id="s-pri"></div>
   </section>
 
+  <section class="slab pay" id="pay" aria-labelledby="py">
+    <h2 id="py">Who's being paid to turn up or down</h2>
+    <p class="lede">After the market has done its deals, NESO pays some plants to make more and others to make less, so the grid balances and the wires aren't overloaded. This is about cost, not whether the grid can cope.</p>
+    <p class="state" id="payHead"></p>
+    <div class="pays" id="payList"></div>
+    <p class="lede" id="payDay"></p>
+    <details><summary>How to read this</summary><ul>
+      <li><strong>Paid to turn down:</strong> usually wind farms, often because the wires can't carry their power to where it's needed. Many lose subsidy when they stop, so they ask to be paid.</li>
+      <li><strong>Paid to turn up:</strong> usually gas. It can be replacing power that was turned down elsewhere, or covering a shortfall.</li>
+      <li><strong>Some pay NESO instead.</strong> A gas plant told to turn down saves fuel, so it often hands money back. Those are left out of the "paid to turn down" total and shown on their own.</li>
+      <li><strong>The feed doesn't give reasons,</strong> so ask NESO before saying why a plant was used. These are Elexon's first figures and can change. NESO's deals outside this system aren't included.</li>
+    </ul></details>
+    <div class="from" id="s-pay"></div>
+  </section>
+
   <section class="slab freq" aria-labelledby="f">
     <h2 id="f">Frequency: the grid's speedometer</h2>
     <p class="state" id="fstate"></p>
     <p class="lede">It should sit at 50. Too low means demand is beating supply. Too high means the reverse. Automatic power cuts start at 48.8.</p>
     <figure><div class="paper" id="rec"></div><figcaption id="recCap"></figcaption></figure>
     <div class="from" id="s-freq"></div>
-  </section>
-
-  <section class="slab cabl" aria-labelledby="m">
-    <h2 id="m">The cables to our neighbours</h2>
-    <p class="netbig"><b id="netNum"></b><span id="netWay"></span></p>
-    <p class="lede" id="net"></p>
-    <ul class="cabs" id="cabs"></ul>
-    <p class="axis">Left of the line is power going out. Right is power coming in.</p>
-    <div class="from" id="s-map"></div>
-  </section>
-
-  <section class="slab mix" aria-labelledby="x">
-    <h2 id="x">What's feeding the grid</h2>
-    <p class="lede" id="mixCap"></p>
-    <ul class="bars" id="bars"></ul>
-    <div class="from" id="s-mix"></div>
   </section>
 
   <section class="slab log" aria-labelledby="l">
@@ -649,6 +683,66 @@ function nextDoor(rt, rc, r) {
     return `<li><button type="button" data-c="${c}" aria-pressed="${NXT.pick === c}"><strong>${c}</strong><b>${quid(p)}</b><small${odd ? ' class="odd"' : ""}>${a}${b}</small></button></li>`; }).join("");
   return `<h3>Prices next door, ${halfOf(rt)}</h3><p class="lede">Pounds per megawatt hour, cheapest first. ${rc != null ? `Britain is at ${quid(rc)}. ` : ""}Pick a country to draw its price on the chart.</p><ul class="nbr">${li}</ul><p class="lede">Read small gaps with care. Prices abroad are set the day before and Britain's is for last-minute trades, so they aren't quite like for like. Power can also be sold in advance, which is one reason it sometimes runs against the gap. Ireland is missing because this source doesn't cover it.</p>`;
 }
+// How it all connects. Compares the latest finished half hour with an earlier one, one link at a time.
+const STORY = { h: 3 };
+const signed = v => (v > 0 ? "+" : "−") + gw(v), money = v => v >= 999500 ? `£${(v / 1e6).toFixed(2)}m` : v >= 1000 ? `£${Math.round(v / 1000).toLocaleString("en-GB")},000` : `£${Math.round(v)}`;
+function storyOf(t1, h) {
+  const t0 = t1 - h * HOUR, a = halfHour(t0), b = halfHour(t1), ca = PRI.cost[t0], cb = PRI.cost[t1]; if (!a || !b || ca == null || cb == null || a.noSun || b.noSun) return null;
+  const parts = [["Cables, in minus out", r => r.imp - r.exp], ["Wind", r => r.wind], ["Solar", r => r.sun], ["Gas", r => r.gas], ["Hydro and storage", r => r.wat - r.sto], ["Nuclear", r => r.nuc], ["Biomass and other", r => r.oth]].map(([n, q]) => [n, q(b) - q(a)]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
+  return { t0, t1, a, b, ca, cb, use: b.use - a.use, parts, rest: (b.use - b.wind - b.sun - b.nuc) - (a.use - a.wind - a.sun - a.nuc), dp: cb - ca, net: b.imp - b.exp };
+}
+function story(s) {
+  $("story").hidden = $("pay").hidden = s.mode === "replay"; if (s.mode === "replay") return;
+  let q = null; const from = Math.floor(Date.now() / HALF) * HALF - HALF; for (let t = from; t > from - 3 * HOUR && !q; t -= HALF) if (PRI.mix[t]?.done) q = storyOf(t, STORY.h);
+  for (const b of $("stPick").children) b.setAttribute("aria-pressed", +b.dataset.h === STORY.h);
+  if (!q) { say("stHead", s.mode === "saved" ? "Connecting to the live feed." : "Waiting for enough figures to compare."); put("chain", ""); return; }
+  const since = (ymd(q.t0) === ymd(q.t1) ? "" : dm(q.t0) + ", ") + hm(q.t0), up = q.use > 0, flat = Math.abs(q.use) < 500, same = Math.abs(q.dp) < 5, fit = (ok, yes, no) => `<p class="fit${ok ? "" : " no"}">${ok ? "✓ " + yes : "! " + no}</p>`;
+  const helped = q.parts.filter(p => Math.abs(p[1]) >= 100 && p[1] > 0 === up), against = q.parts.filter(p => Math.abs(p[1]) >= 100 && p[1] > 0 !== up), top = helped[0], short = n => ({ "Cables, in minus out": "the cables abroad", Wind: "wind", Solar: "solar", Gas: "gas", "Hydro and storage": "hydro and storage", Nuclear: "nuclear", "Biomass and other": "biomass and other sources" })[n];
+  say("stHead", `At ${hm(q.t1)}, against ${since}: ${flat ? "Britain was using about the same amount of power" : `Britain was using ${gw(q.use)} ${up ? "more" : "less"} power`}. ${top && !flat ? `The biggest ${up ? "extra came from" : "cut was in"} ${short(top[0])}. ` : ""}The price ${same ? "barely moved" : `${q.dp > 0 ? "rose" : "fell"} by ${quid(Math.abs(q.dp))}, to ${quid(q.cb)}`}.`);
+  // 1. What Britain needs
+  const A = DEM.act[q.t1]?.mw, P = DEM.plan[q.t1]?.mw, miss = A && P ? A - P : null;
+  const c1 = `<h3>1. What Britain needs</h3><b class="n">${gw(q.b.use)}</b><p>${flat ? `About the same as at ${since}.` : `${gw(q.use)} ${up ? "more" : "less"} than at ${since}.`}</p>${miss != null ? fit(Math.abs(miss) < 1000, `Close to plan: ${offBy(miss).replace("Bang", "bang")}`, `Off plan: ${offBy(miss)}`) : ""}<p><a href="#demchart">See demand against forecast</a></p>`;
+  // 2. Where the change came from. This one is a sum: the parts add up to the change in use.
+  const c2 = `<h3>2. ${flat ? "What swapped over" : up ? "What filled the gap" : "What eased off"}</h3><ul class="sums">${q.parts.filter(p => Math.abs(p[1]) >= 50).map(([n, v]) => `<li${v < 0 ? ' class="dn"' : ""}><span>${n}</span><b>${signed(v)}</b></li>`).join("")}</ul><p class="fit">= ${signed(q.use)} in all</p><p><a href="#price">See the sources</a></p>`;
+  // 3. Price. The usual driver is what's left to find after wind, sun and nuclear.
+  const clear = Math.abs(q.rest) >= 1000 && Math.abs(q.dp) >= 10;
+  const c3 = `<h3>3. The price</h3><b class="n">${quid(q.cb)}</b><p>${same ? `Much the same as at ${since}.` : `${q.dp > 0 ? "Up" : "Down"} ${quid(Math.abs(q.dp))} since ${since}.`} After wind, sun and nuclear, Britain needed ${Math.abs(q.rest) < 300 ? "about the same amount" : `${gw(q.rest)} ${q.rest > 0 ? "more" : "less"}`} from everything else.</p>${clear ? fit(q.rest > 0 === q.dp > 0, `Usual pattern: ${q.rest > 0 ? "more to find, dearer power" : "less to find, cheaper power"}`, "Unusual: the price went the other way. Worth asking why") : `<p class="fit">Too small a change to call</p>`}<p><a href="#price">See the price</a></p>`;
+  // 4. Next door
+  const nb = NXT.at ? Object.keys(NXT.at.zones).map(c => abroad(c, q.t1)).filter(v => v != null) : [], dear = nb.filter(v => q.cb > v).length, avg = nb.reduce((a, v) => a + v, 0) / nb.length, gap = q.cb - avg, inward = q.net > 0;
+  const c4 = `<h3>4. Which way power crosses the sea</h3><b class="n">${Math.abs(q.net) < 100 ? "Even" : `${gw(q.net)} ${inward ? "in" : "out"}`}</b><p>${nb.length ? `Britain's price was above ${dear === nb.length ? `all ${nb.length}` : dear === 0 ? `none of the ${nb.length}` : `${dear} of the ${nb.length}`} neighbours' prices. Theirs averaged ${quid(avg)}.` : "Waiting for prices abroad."}</p>${!nb.length ? "" : Math.abs(gap) < 10 || Math.abs(q.net) < 500 ? `<p class="fit">Too close to call</p>` : fit(inward === gap > 0, `Usual pattern: power heading for the higher price`, "Unusual: power heading for the lower price")}<p><a href="#priNext">See prices next door</a></p>`;
+  // 5. What the control room paid for
+  const z = PAY.at[PAY.last], c5 = `<h3>5. What the control room paid for</h3>` + (z ? `<b class="n">${money(z.upSum + z.downSum)}</b><p>In one half hour, ${hm(PAY.last)} to ${hm(PAY.last + HALF)}. ${money(z.upSum)} to turn up and ${money(z.downSum)} to turn down.</p>${z.up[0] && z.upSum > 5000 ? `<p>Most to turn up: ${esc(z.up[0].name)}${kindOf(z.up[0].id) ? `, ${kindOf(z.up[0].id).toLowerCase()}` : ""}.</p>` : ""}${z.down[0] && z.downSum > 5000 ? `<p>Most to turn down: ${esc(z.down[0].name)}${kindOf(z.down[0].id) ? `, ${kindOf(z.down[0].id).toLowerCase()}` : ""}.</p>` : ""}` : `<p>Waiting for the payment figures.</p>`) + `<p><a href="#pay">See who was paid</a></p>`;
+  put("chain", [c1, c2, c3, c4, c5].map(c => `<li>${c}</li>`).join(""));
+}
+// Who's paid to turn up or down: Elexon's first estimate for each half hour, out about 20 minutes after it ends.
+const PAY = { at: {}, last: null, kinds: {}, seen: false };
+const KIND = { WIND: "Wind", CCGT: "Gas", OCGT: "Gas", PS: "Pumped storage", NPSHYD: "Hydro", NUCLEAR: "Nuclear", BIOMASS: "Biomass" }, kindOf = id => PAY.kinds[id] || (/B-\d+$/.test(id) && /^[TE]_/.test(id) ? "Battery" : "");
+const period = t => { let u = t - (+hm(t).slice(0, 2) * 60 + +hm(t).slice(3)) * MIN; if (hm(u) !== "00:00") u += (+hm(u).slice(0, 2) > 12 ? 1 : -1) * HOUR; return `${ymd(t)}/${Math.round((t - u) / HALF) + 1}`; };
+const payPath = (way, t) => `/balancing/settlement/indicative/cashflows/all/${way}/${period(t)}?format=json`;
+async function payHalf(t) {
+  if (PAY.at[t]) return true; const [bid, offer] = await Promise.all(["bid", "offer"].map(w => get(payPath(w, t)))); if (!bid.length && !offer.length) return false;
+  const tidy = rows => { const by = {}; for (const r of rows) { const v = +r.totalCashflow; if (!v) continue; const name = station({ unit: r.nationalGridBmUnit || r.bmUnit }), known = name !== (r.nationalGridBmUnit || r.bmUnit); by[r.bmUnit] = { id: r.bmUnit, name: known ? name : `${r.leadPartyName || "Unknown"} (${r.nationalGridBmUnit || r.bmUnit})`, v }; } return Object.values(by); };
+  const B = tidy(bid), O = tidy(offer), sum = r => r.reduce((a, q) => a + Math.abs(q.v), 0), sort = r => r.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  const z = { up: sort(O.filter(q => q.v > 0)), down: sort(B.filter(q => q.v > 0)), back: sort(B.concat(O).filter(q => q.v < 0)) }; z.upSum = sum(z.up); z.downSum = sum(z.down); z.backSum = sum(z.back); PAY.at[t] = z; return true;
+}
+async function loadPay() {
+  const end = Math.floor(Date.now() / HALF) * HALF; let last = null; for (let t = end - HALF; t >= end - 3 * HOUR && last == null; t -= HALF) if (await payHalf(t)) last = t; if (last == null) throw Error("empty"); PAY.last = last; now.raw.pay = [API + payPath("bid", last), API + payPath("offer", last)];
+  if (!Object.keys(PAY.kinds).length) payKinds();
+  if (PAY.seen) { const need = []; for (let t = last - HALF; t > last - 12 * HOUR; t -= HALF) if (!PAY.at[t]) need.push(t); for (let i = 0; i < need.length; i += 3) await Promise.all(need.slice(i, i + 3).map(t => payHalf(t).catch(() => 0))); }
+}
+// Elexon's list of what each unit burns. It's long, so a short version is kept in the browser for a week.
+async function payKinds() {
+  try { const c = JSON.parse(localStorage.getItem("gc-kinds")); if (c && Date.now() - c.t < 7 * DAY) { PAY.kinds = c.k; return; } } catch {}
+  try { const k = {}; for (const r of await get("/reference/bmunits/all")) if (r.elexonBmUnit && KIND[r.fuelType]) k[r.elexonBmUnit] = KIND[r.fuelType]; PAY.kinds = k; try { localStorage.setItem("gc-kinds", JSON.stringify({ t: Date.now(), k })); } catch {} if (!replaying) { story(now); pays(now); } } catch (e) { console.warn("kinds", e.message); }
+}
+function pays(s) {
+  if (s.mode === "replay") return; const z = PAY.at[PAY.last]; if (!z) { say("payHead", "Waiting for the payment figures."); return; }
+  say("payHead", `${halfOf(PAY.last)}: ${money(z.upSum)} to turn up, ${money(z.downSum)} to turn down.`);
+  const list = (title, rows, total, none) => `<div><h3>${title}</h3><p class="tot">${money(total)}</p>${rows.length && total >= 1 ? `<ul>${rows.slice(0, 6).map(q => `<li><span>${esc(q.name)}${kindOf(q.id) ? ` <small>${kindOf(q.id)}</small>` : ""}</span><b>${money(Math.abs(q.v))}</b></li>`).join("")}</ul>${rows.length > 6 ? `<p class="lede">And ${rows.length - 6} more, sharing ${money(rows.slice(6).reduce((a, q) => a + Math.abs(q.v), 0))}. The raw data has them all.</p>` : ""}` : `<p class="lede">${none}</p>`}</div>`;
+  put("payList", list("Paid to turn down", z.down, z.downSum, "Nobody in this half hour.") + list("Paid to turn up", z.up, z.upSum, "Nobody in this half hour."));
+  const got = Object.keys(PAY.at).map(Number).filter(t => t > PAY.last - 12 * HOUR && t <= PAY.last), S = k => got.reduce((a, t) => a + PAY.at[t][k], 0); let wind = 0; for (const t of got) for (const q of PAY.at[t].down) if (kindOf(q.id) === "Wind") wind += q.v;
+  say("payDay", `${z.backSum >= 1 ? `In the same half hour, other plants paid ${money(z.backSum)} back to NESO. ` : ""}${got.length >= 20 ? `Over the last ${Math.round(got.length / 2)} hours: ${money(S("downSum"))} to turn down${Object.keys(PAY.kinds).length ? `, ${money(wind)} of it to wind farms` : ""}, and ${money(S("upSum"))} to turn up.` : PAY.seen ? "Adding up the last 12 hours…" : ""}`);
+}
 function prices(s) {
   $("price").hidden = s.mode === "replay"; if (s.mode === "replay") return;
   const [t0, t1] = priView(), el = $("priRec"), w = Math.max(280, el.clientWidth), wide = w > 560, L = 46, R = 12, T = 30, H1 = wide ? 170 : 140, gap = 44, H2 = wide ? 270 : 230, B = 28, top2 = T + H1 + gap, h = top2 + H2 + B, paper = "#f4ecd6", ink = "#1c1a16";
@@ -672,6 +766,9 @@ function prices(s) {
     SRC.forEach(([k, , c], i) => { const under = r => SRC.slice(0, i).reduce((a, [q]) => a + r[q], 0); if (run.some(r => r[k] > 20)) band(under, r => under(r) + r[k], c); });
     if (run.some(r => r.exp > 20)) band(r => -r.exp, () => 0, "#2f6fd0"); if (run.some(r => r.sto > 20)) band(r => -r.exp - r.sto, r => -r.exp, "url(#hat)");
   }
+  // Name each band on the chart itself, wherever it's thick enough
+  const NAMES = { nuc: "Nuclear", wind: "Wind", sun: "Solar", imp: "Cables in", wat: "Hydro", oth: "Other", gas: "Gas" }, drawn = runs.flat(), fits = drawn.filter(r => mid(r.t) > L + 45 && mid(r.t) < w - R - 45), tag = (r, a, b, n) => { if (Math.abs(y2(b) - y2(a)) >= 15) g += `<text x="${mid(r.t).toFixed(1)}" y="${((y2(a) + y2(b)) / 2 + 4.5).toFixed(1)}" text-anchor="middle" style="fill:#fff;font-size:14px;paint-order:stroke;stroke:#0007;stroke-width:2.5px">${n}</text>`; };
+  if (fits.length) { SRC.forEach(([k], i) => { const r = fits.reduce((a, q) => q[k] > a[k] * 1.02 ? q : a), u = SRC.slice(0, i).reduce((a, [q]) => a + r[q], 0); tag(r, u, u + r[k], NAMES[k]); }); const r = fits.reduce((a, q) => q.exp > a.exp ? q : a); tag(r, 0, -r.exp, "Cables out"); }
   g += `<path d="M${L} ${y2(0)}H${w - R}" stroke="${ink}" stroke-width="1.6"/>`;
   g += `<path d="${C.map((p, i) => (i && p.t - C[i - 1].t === HALF ? "L" : "M") + mid(p.t).toFixed(1) + " " + y1(p.c).toFixed(1)).join("")}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>`;
   if (N.length) g += `<path d="${N.map((p, i) => (i && p.t - N[i - 1].t === HALF ? "L" : "M") + mid(p.t).toFixed(1) + " " + y1(p.c).toFixed(1)).join("")}" fill="none" stroke="#a3200f" stroke-width="2.2" stroke-dasharray="7 4"/>`;
@@ -785,7 +882,7 @@ function runChecks(s) {
 
   // 2. Emergency notices
   const ems = [live("demand", 6), live("order", 3), live("help", 3)].filter(Boolean).sort((a, b) => b.t - a.t), em = ems[0]; // newest first
-  add("emergency", "Emergency notices", "Lights when NESO posts an emergency order (serious), or a call for help or a warning that power may be cut (critical).", ["notices", "Published by NESO, through Elexon."], { value: em ? `${ems.length} live` : "None live", ...(em && { level: Math.max(...ems.map(n => n.kind === "order" ? 3 : 4)), since: em.t, head: em.title, say: ems.length > 1 ? "Also live: " + ems.filter(n => n !== em).map(n => n.title.toLowerCase()).join(", ") + "." : em.plain, ask: "What was ordered, why, and are any customers at risk?", ...note(em) }) });
+  add("emergency", "Emergency notices", "Lights when NESO posts an emergency order (serious), or a call for help or a warning that power may be cut (critical).", ["notices", "Published by NESO, through Elexon."], { value: em ? `${ems.length} live` : "None live", ...(em && { level: Math.max(...ems.map(n => n.kind === "order" ? 3 : 4)), since: em.t, head: em.title, say: em.plain, also: ems.slice(1).map(n => ({ t: n.t, title: n.title, plain: n.plain, ...note(n) })), ask: "What was ordered, why, and are any customers at risk?", ...note(em) }) });
 
   // 3. Spare supply forecast
   const sp = s.spare;
@@ -794,19 +891,20 @@ function runChecks(s) {
   // 4. Unplanned losses reported by the companies themselves
   const L = s.lost && s.lost.filter(q => q.mw >= TRIP.lossLook && q.start > T - 3 * HOUR && q.start <= T + 5 * MIN).sort((a, b) => b.start - a.start), sum = L ? L.reduce((a, q) => a + q.mw, 0) : 0;
   const pair = L && L.some((q, i) => L[i + 1] && q.start - L[i + 1].start < 30 * MIN);
-  add("lost", "Unplanned losses", `Lights when a source of ${TRIP.lossLook}MW or more fails. Serious when losses in three hours add up to ${TRIP.lossNow.toLocaleString("en-GB")}MW. A level higher if the spare supply forecast is under ${TRIP.spareLook / 1000}GW.`, ["lost", "Reported by the owners, through Elexon."], L ? { value: L.length ? `${gw(sum)} lost` : "None that big", ...(L.length && { level: Math.min(4, (sum >= TRIP.lossNow ? 3 : 2) + thin), since: L[0].start, head: L.length > 1 ? `${L.length} sources lost, ${gw(sum)}` : `${station(L[0])} lost ${gw(sum)}`, say: `${L.slice(0, 4).map(q => { const n = station(q), why = reason(q.why); return `${L.length > 1 ? n + (n === q.unit ? ` (${q.fuel})` : "") + " lost " : n === q.unit ? `Type: ${q.fuel}. ` : ""}${gw(q.mw)}${q.cap > q.mw ? ` of ${gw(q.cap)}` : ""} at ${hm(q.start)}. ${why ? `The owner's reason: ${/[.!?]$/.test(why) ? why : why + "."}` : "The owner gave no reason."} ${q.back > T ? `Expected back ${ymd(q.back) === ymd(T) ? "today" : dm(q.back)}, ${hm(q.back)}.` : "No return time given."}${n === q.unit ? "" : ` Grid code ${q.unit}.`}`; }).join(" ")}${pair ? " Two going so close together is rare and harder to cover." : ""}${thin ? cushion : ""}`, ask: L.every(q => reason(q.why)) ? "How serious is the fault, and how is NESO covering the gap?" : "What failed, and how is NESO covering it?", find: `Search for ${L.slice(0, 2).map(q => `"${q.unit}"`).join(" and ")}. "unavailableCapacity" is the power lost, in MW.`, link: (l => l.length ? l : undefined)(L.slice(0, 2).filter(q => q.msg).map(q => raw("/remit", `messageId=${q.msg}`))) }) } : none(null));
+  add("lost", "Unplanned losses", `Lights when a source of ${TRIP.lossLook}MW or more fails. Serious when losses in three hours add up to ${TRIP.lossNow.toLocaleString("en-GB")}MW. A level higher if the spare supply forecast is under ${TRIP.spareLook / 1000}GW.`, ["lost", "Reported by the owners, through Elexon."], L ? { value: L.length ? `${gw(sum)} lost` : "None that big", ...(L.length && { level: Math.min(4, (sum >= TRIP.lossNow ? 3 : 2) + thin), since: L[0].start, head: L.length > 1 ? `${L.length} sources lost, ${gw(sum)}` : `${station(L[0])} lost ${gw(sum)}`, say: `${L.map(q => { const n = station(q), why = reason(q.why); return `${L.length > 1 ? n + (n === q.unit ? ` (${q.fuel})` : "") + " lost " : n === q.unit ? `Type: ${q.fuel}. ` : ""}${gw(q.mw)}${q.cap > q.mw ? ` of ${gw(q.cap)}` : ""} at ${hm(q.start)}. ${why ? `The owner's reason: ${/[.!?]$/.test(why) ? why : why + "."}` : "The owner gave no reason."} ${q.back > T ? `Expected back ${ymd(q.back) === ymd(T) ? "today" : dm(q.back)}, ${hm(q.back)}.` : "No return time given."}${n === q.unit ? "" : ` Grid code ${q.unit}.`}`; }).join(" ")}${pair ? " Two going so close together is rare and harder to cover." : ""}${thin ? cushion : ""}`, ask: L.every(q => reason(q.why)) ? "How serious is the fault, and how is NESO covering the gap?" : "What failed, and how is NESO covering it?", find: `Search for ${L.map(q => `"${q.unit}"`).join(" and ")}. "unavailableCapacity" is the power lost, in MW.`, link: (l => l.length ? l : undefined)(L.slice(0, 2).filter(q => q.msg).map(q => raw("/remit", `messageId=${q.msg}`))) }) } : none(null));
 
   // 5. A cable or the nuclear fleet stops suddenly
-  let ev = null; const H = s.hist || [];
+  let ev = null; const evs = {}, H = s.hist || [];
   for (let j = 1; j < H.length; j++) for (const k of [...Object.keys(MAP.cables), "NUCLEAR"]) for (let i = j - 1; i >= 0 && H[j].t - H[i].t <= 15.5 * MIN; i--) {
     const a = H[i].v[k] || 0, b = H[j].v[k] || 0, drop = Math.abs(a) - Math.abs(b);
-    if (drop >= TRIP.stop && (k === "NUCLEAR" || (Math.abs(b) < .25 * Math.abs(a) && a * b >= 0)) && H[j].t > T - HOUR) { if (!ev || ev.k !== k) ev = { k, a, b, t: H[j].t, ta: H[i].t }; break; } }
+    if (drop >= TRIP.stop && (k === "NUCLEAR" || (Math.abs(b) < .25 * Math.abs(a) && a * b >= 0)) && H[j].t > T - HOUR) { if (!ev || ev.k !== k) ev = evs[k] = { k, a, b, t: H[j].t, ta: H[i].t }; break; } }
   const sw = ev && !thin && ev.k !== "NUCLEAR" && Math.ceil((ev.ta - 5 * MIN) / (30 * MIN)) * 30 * MIN <= ev.t, who = ev && (ev.k === "NUCLEAR" ? "Nuclear output" : `A cable to ${MAP.cables[ev.k].c.replace("Neth", "the Neth")}`);
-  add("stop", "Sudden stops", `Lights when a cable, or nuclear output, drops by ${TRIP.stop}MW or more in 15 minutes. Probably routine if a cable drop starts as trades switch, on the hour or half hour.`, ["mix", "Measured by NESO, through Elexon."], H.length > 1 ? { value: ev ? (ev.k === "NUCLEAR" ? "Nuclear" : MAP.cables[ev.k].c) : "None this hour", ...(ev && { level: Math.min(4, (sw ? 1 : 2) + thin), since: ev.t, head: `${who} dropped from ${gw(ev.a)} to ${Math.abs(ev.b) < 1 ? "nothing" : gw(ev.b)}`, say: (sw ? "It started as cable trades switch, on the hour or half hour, so it's probably a planned change." : "This can be a fault or an emergency order. It can also be a planned change.") + (thin ? cushion : ""), ask: "Was this planned?", find: `${ev.k === "NUCLEAR" ? "Nuclear" : "The " + LINKS[ev.k]} is listed as "${ev.k}". Compare the rows published at "${iso(ev.ta)}" and "${iso(ev.t)}". "generation" is ${ev.k === "NUCLEAR" ? "output" : "the flow"} in MW${ev.k === "NUCLEAR" ? "" : ", and minus means power going out of Britain"}.${gmt(ev.t)}`, link: raw("/datasets/FUELINST", `publishDateTimeFrom=${iso(ev.ta - 30 * MIN)}&publishDateTimeTo=${iso(ev.t + 30 * MIN)}&fuelType=${ev.k}`) }) } : none(null));
+  add("stop", "Sudden stops", `Lights when a cable, or nuclear output, drops by ${TRIP.stop}MW or more in 15 minutes. Probably routine if a cable drop starts as trades switch, on the hour or half hour.`, ["mix", "Measured by NESO, through Elexon."], H.length > 1 ? { value: ev ? (ev.k === "NUCLEAR" ? "Nuclear" : MAP.cables[ev.k].c) : "None this hour", ...(ev && { level: Math.min(4, (sw ? 1 : 2) + thin), since: ev.t, head: `${who} dropped from ${gw(ev.a)} to ${Math.abs(ev.b) < 1 ? "nothing" : gw(ev.b)}`, say: (sw ? "It started as cable trades switch, on the hour or half hour, so it's probably a planned change." : "This can be a fault or an emergency order. It can also be a planned change.") + (thin ? cushion : ""), ask: "Was this planned?", also: Object.values(evs).filter(q => q.k !== ev.k).map(q => ({ t: q.t, title: `${q.k === "NUCLEAR" ? "Nuclear output" : `A cable to ${MAP.cables[q.k].c.replace("Neth", "the Neth")}`} dropped from ${gw(q.a)} to ${Math.abs(q.b) < 1 ? "nothing" : gw(q.b)}` })), find: `${ev.k === "NUCLEAR" ? "Nuclear" : "The " + LINKS[ev.k]} is listed as "${ev.k}". Compare the rows published at "${iso(ev.ta)}" and "${iso(ev.t)}". "generation" is ${ev.k === "NUCLEAR" ? "output" : "the flow"} in MW${ev.k === "NUCLEAR" ? "" : ", and minus means power going out of Britain"}.${gmt(ev.t)}`, link: raw("/datasets/FUELINST", `publishDateTimeFrom=${iso(ev.ta - 30 * MIN)}&publishDateTimeTo=${iso(ev.t + 30 * MIN)}&fuelType=${ev.k}`) }) } : none(null));
 
   // 6. Other notices
   const o = [marginLive(s.notices, T), live("neighbour", 3), live("recall", 12), live("it", 6), live("other", 3)].filter(Boolean).sort((a, b) => b.t - a.t);
-  add("notices", "Other notices", "Lights for a margin notice, equipment called back early, a system problem or anything unfamiliar.", ["notices", "Published by NESO, through Elexon."], { value: o.length ? `${o.length} live` : "None live", ...(o.length && { level: 2, since: o[0].t, head: o[0].title, say: o.length > 1 ? "Also live: " + o.slice(1).map(n => n.title.toLowerCase()).join(", ") + "." : o[0].plain || `NESO wants a thicker safety cushion${o[0].mw ? `, ${size(o[0].mw)}` : ""}. Common, and usually passes.`, ask: "What is behind it, and does NESO expect to withdraw it?", ...note(o[0]) }) });
+  const tell = n => n.plain || `NESO wants a thicker safety cushion${n.mw ? `, ${size(n.mw)}` : ""}. Common, and usually passes.`;
+  add("notices", "Other notices", "Lights for a margin notice, equipment called back early, a system problem or anything unfamiliar.", ["notices", "Published by NESO, through Elexon."], { value: o.length ? `${o.length} live` : "None live", ...(o.length && { level: 2, since: o[0].t, head: o[0].title, say: tell(o[0]), also: o.slice(1).map(n => ({ t: n.t, title: n.title, plain: tell(n), ...note(n) })), ask: "What is behind it, and does NESO expect to withdraw it?", ...note(o[0]) }) });
 
   // 7. Demand against forecast
   const d = s.demand, miss = d ? d.actual - d.forecast : 0, big = Math.abs(miss) >= TRIP.demand;
@@ -845,6 +943,7 @@ const KEYS = {
   REMIT: ["An owner's outage report", "Filed by the company that owns the plant or cable, under market transparency rules (REMIT).", [["affectedUnit", "The unit's grid code, such as T_PEHE-1 for Peterhead unit 1."], ["unavailabilityType", "Planned or Unplanned."], ["eventStatus", "Active means it's still out."], ["normalCapacity", "MW it can usually make."], ["availableCapacity", "MW it can make now."], ["unavailableCapacity", "MW lost."], ["eventStartTime", "When it went."], ["eventEndTime", "When the owner expects it back."], ["cause", "The owner's reason, in its own words."]]],
   MID: ["Wholesale price", "Two rows per half hour, one for each power exchange. Rows with no volume are ignored.", [["startTime", "Start of the half hour."], ["dataProvider", "The exchange: APXMIDP or N2EXMIDP."], ["price", "Pounds per megawatt hour. Divide by 10 for pence per unit (kWh)."], ["volume", "How much was traded, in megawatt hours."]]],
   NEXT: ["Prices next door", "From SMARD, the German energy regulator's market data site. One week per file. Each entry is a time and a price in euros per megawatt hour. The time is in milliseconds since 1970, so paste it into an online timestamp converter to read it.", []],
+  CASH: ["Payments to turn up or down", "One row per plant for one half hour. The first link is for turning down, the second for turning up.", [["nationalGridBmUnit", "The plant's grid code."], ["leadPartyName", "The company behind it."], ["settlementPeriod", "Which half hour of the UK day. 1 starts at midnight."], ["totalCashflow", "Pounds. Above zero, NESO paid the plant. Below zero, the plant paid NESO."]]],
   GENSUM: ["Power by type, through the day", "A set of readings every 5 minutes. Grid Canary averages each half hour. Solar isn't here: it comes from Sheffield Solar.", [["startTime", "When the reading was taken."], ["fuelType", "The type. CCGT and OCGT are gas, NPSHYD is hydro, PS is pumped storage, and INT means a cable abroad."], ["generation", "MW. Minus means power leaving: down a cable, or into storage."]]],
   FUELINST: ["Power by type", "One row per type every 5 minutes. Solar isn't here, because most panels aren't metered live. It comes from Sheffield Solar instead.", [["publishTime", "When the reading was published."], ["fuelType", "The type. Codes below."], ["generation", "MW. For a cable, minus means power going out of Britain."]]],
   OUTTURN: ["Actual demand", "One row per half hour.", [["startTime", "Start of the half hour."], ["settlementPeriod", "Which half hour of the UK day. 1 starts at midnight."], ["initialDemandOutturn", "Demand on the main grid in MW, first estimate. Grid Canary uses this one."], ["initialTransmissionSystemDemandOutturn", "A wider measure that also counts power used by stations, pumped storage and exports."]]],
@@ -852,7 +951,7 @@ const KEYS = {
   BOALF: ["Control room instructions", "Each row is part of an instruction from NESO to a power station, battery or cable to change its output. One instruction can take several rows: Grid Canary counts each number once.", [["nationalGridBmUnit", "Who was told, by grid code."], ["acceptanceNumber", "The instruction's number."], ["acceptanceTime", "When NESO gave it."], ["timeFrom, timeTo", "The period it covers."], ["levelFrom, levelTo", "The MW it was told to go from and to."], ["soFlag", "true if it was for a system reason, such as a crowded power line, rather than balancing supply and demand."]]],
   PV: ["Solar estimate", "From Sheffield Solar. Each entry is: area (0 means all of Britain), time, then solar output in MW. It's an estimate, because most panels aren't metered live.", []]
 };
-const keyOf = u => [[/\/datasets\/FREQ\?/, "FREQ"], [/\/datasets\/SYSWARN\?/, "SYSWARN"], [/\/loss-of-load\?/, "LOLP"], [/\/remit\/list\//, "REMITLIST"], [/\/remit\?/, "REMIT"], [/\/datasets\/FUELINST\?/, "FUELINST"], [/\/demand\/outturn\?/, "OUTTURN"], [/\/pricing\/market-index\?/, "MID"], [/\/generation\/outturn\/summary\?/, "GENSUM"], [/\/datasets\/NDF\?/, "NDF"], [/\/datasets\/BOALF\?/, "BOALF"], [/solar\.sheffield/, "PV"], [/smard\.de/, "NEXT"]].find(([re]) => re.test(u))?.[1];
+const keyOf = u => [[/\/datasets\/FREQ\?/, "FREQ"], [/\/datasets\/SYSWARN\?/, "SYSWARN"], [/\/loss-of-load\?/, "LOLP"], [/\/remit\/list\//, "REMITLIST"], [/\/remit\?/, "REMIT"], [/\/datasets\/FUELINST\?/, "FUELINST"], [/\/demand\/outturn\?/, "OUTTURN"], [/\/pricing\/market-index\?/, "MID"], [/\/generation\/outturn\/summary\?/, "GENSUM"], [/\/datasets\/NDF\?/, "NDF"], [/\/datasets\/BOALF\?/, "BOALF"], [/solar\.sheffield/, "PV"], [/smard\.de/, "NEXT"], [/\/indicative\/cashflows\//, "CASH"]].find(([re]) => re.test(u))?.[1];
 function keyHtml(u, find) {
   const id = keyOf(u); if (!id) return "";
   const [title, rows, fields] = KEYS[id], one = id === "FUELINST" && new URL(u).searchParams.get("fuelType");
@@ -880,13 +979,15 @@ addEventListener("scroll", () => { if (pinned?.isConnected) showTip(pinned); els
 
 // Old readings never light a lamp.
 let seen = null;
+const many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 function board(s) {
   const fresh = s.mode === "live" || s.mode === "replay", C = runChecks(s), on = fresh ? C.filter(c => c.level).sort((a, b) => b.level - a.level || b.since - a.since) : [], top = on[0]?.level || 0, waiting = C.filter(c => c.none).length;
+  const count = on.reduce((a, c) => a + 1 + (c.also?.length || 0), 0);
   const title = !fresh ? (s.mode === "lost" ? "No live signal" : "Connecting…") : ["Nothing flagged", ...LEVEL.slice(1)][top];
-  dress(s, C, fresh, ROOM[top], title, !fresh ? "The feed is down" : top ? `${on.length} of ${C.length} checks lit` : `${C.length - waiting} of ${C.length} checks clear`);
-  $("alerts").hidden = !on.length;
-  put("why", !fresh ? `Grid Canary can't flag anything until the feed is back. Readings below are from ${dm(s.t)}, ${hm(s.t)}.` : top ? `${on.length} of ${C.length} checks lit. What was seen, and what to ask, is just below.` : `${C.length - waiting} of ${C.length} checks clear.${waiting && s.mode === "live" ? ` ${waiting} still loading.` : ""}`);
-  put("flags", on.map(c => `<li class="lv${LAMP[c.level]} s${c.level}"><p class="lvl">${LEVEL[c.level]} (${c.level} of 4)</p><h3><time>${hm(c.since)}</time>${esc(c.head)}</h3><p>${esc(c.say)}</p><p class="ask">Ask: ${esc(c.ask)}</p>${c.find ? `<p class="find">Check it: ${esc(c.find)}${c.link ? " " + rawLinks(c.link, c.find) : ""}</p>` : ""}</li>`).join(""));
+  dress(s, C, fresh, ROOM[top], title, !fresh ? "The feed is down" : top ? `${many(count, "alert")}, listed below` : `${C.length - waiting} of ${C.length} checks clear`);
+  $("alerts").hidden = !on.length; say("alN", `${many(count, "alert")}, all shown here, most serious first. The four small lamps show how serious each one is, from one (probably routine) to four (critical).`);
+  put("why", !fresh ? `Grid Canary can't flag anything until the feed is back. Readings below are from ${dm(s.t)}, ${hm(s.t)}.` : top ? `<b>${many(count, "alert")} right now:</b> ${on.flatMap(c => [c.head, ...(c.also || []).map(a => a.title)]).map(esc).join(". ")}. <a href="#alerts">Read ${count > 1 ? "them all" : "it"}</a>.` : `${C.length - waiting} of ${C.length} checks clear.${waiting && s.mode === "live" ? ` ${waiting} still loading.` : ""}`);
+  put("flags", on.map(c => `<li class="lv${LAMP[c.level]} s${c.level}"><p class="lvl">${LEVEL[c.level]}<span class="pips" role="img" aria-label="Seriousness score ${c.level}, where 4 is the worst">${[1, 2, 3, 4].map(n => `<i${n <= c.level ? ' class="y"' : ""}></i>`).join("")}</span></p><h3><time>${hm(c.since)}</time>${esc(c.head)}</h3><p>${esc(c.say)}</p><p class="ask">Ask: ${esc(c.ask)}</p>${c.also?.length ? `<p><strong>Also live:</strong></p><ul class="also">${c.also.map(a => `<li><time>${hm(a.t)}</time><b>${esc(a.title)}</b> ${esc(a.plain || "")}${a.link ? " " + rawLinks(a.link, a.find) : ""}</li>`).join("")}</ul>` : ""}${c.find ? `<p class="find">Check it: ${esc(c.find)}${c.link ? " " + rawLinks(c.link, c.find) : ""}</p>` : ""}</li>`).join(""));
   put("board", C.map(c => `<li id="c-${c.id}" class="${c.none ? "none" : fresh ? `lv${LAMP[c.level]} s${c.level}` : ""}"><div class="top"><h3>${c.name}</h3><span class="tag">${c.none ? "No data" : !fresh ? "Not live" : LEVEL[c.level]}</span></div><p class="big">${esc(c.value)}</p><p class="rule">${c.rule}</p><p class="prov">${plateText(s, c.src[0], "", c.src[1], "", c.link, c.find).replace("<b></b>", "")}</p></li>`).join(""));
   document.title = top ? `${["", "⚪", "🟠", "🔴", "🚨"][top]} ${LEVEL[top]}: Grid Canary` : "Grid Canary";
   // Ring once for each new flag, and again if it gets worse
@@ -907,14 +1008,17 @@ function paint(s) {
   book(s);
   demand(s);
   prices(s);
+  story(s);
+  pays(s);
   plates(s);
   source(s);
 }
 function mixture(m, net, t, sun) {
   const g = k => k.reduce((a, x) => a + (m[x] || 0), 0);
   const rows = [["Gas", g(["CCGT", "OCGT"])], ["Wind", g(["WIND"])], ["Nuclear", g(["NUCLEAR"])], ["Biomass", g(["BIOMASS"])], ["Water, including pumped storage", g(["NPSHYD", "PS"])], ["Other, including batteries", g(["OTHER"])], ["Coal and oil", g(["COAL", "OIL"])], ["Net imports", net], ["Solar (estimate)", sun ? sun.mw : 0, 1]].filter(r => r[1] >= 20).sort((a, b) => b[1] - a[1]), top = Math.max(1, rows[0]?.[1] || 1);
-  $("bars").innerHTML = rows.map(([n, v, est]) => `<li><span>${n}</span><b>${gw(v)}</b><div class="slot"><i${est ? ' class="est"' : ""} style="width:${(v / top * 100).toFixed(1)}%"></i></div></li>`).join("");
-  $("mixCap").innerHTML = `At ${hm(t)}. ${sun ? `The striped bar is an estimate for ${hm(sun.t)}.` : "Solar is missing until its estimate loads."} Most solar is on roofs and small farms with no live meter.`;
+  const whole = rows.reduce((a, r) => a + r[1], 0), pc = v => v / whole < .01 ? "under 1%" : Math.round(v / whole * 100) + "%";
+  $("bars").innerHTML = rows.map(([n, v, est]) => `<li><span>${n}</span><b>${pc(v)}<small>${gw(v)}</small></b><div class="slot"><i${est ? ' class="est"' : ""} style="width:${(v / top * 100).toFixed(1)}%"></i></div></li>`).join("");
+  $("mixCap").innerHTML = `Share of the power feeding Britain at ${hm(t)}. ${sun ? `The striped bar is an estimate for ${hm(sun.t)}.` : "Solar is missing until its estimate loads."} Most solar is on roofs and small farms with no live meter.`;
 }
 // Only rewrites a part of the page when it has changed, so open notes stay open.
 const put = (id, html) => { if (put[id] !== html) $(id).innerHTML = put[id] = html; };
@@ -932,6 +1036,7 @@ function plates(s) {
   put("s-map", plateText(s, "mix", "Measured", "By NESO, through Elexon. Grid Canary adds up the cables for each country, and takes exports from imports for the net figure.", "Every 5 minutes."));
   put("s-mix", plateText(s, "mix", "Measured", "All but solar: by NESO, through Elexon.", "Every 5 minutes.") + "<br>" + plateText(s, "solar", "Estimate", "Solar: by Sheffield Solar.", "Every half hour."));
   put("s-dem", plateText(s, "plan", "Measured", "Both lines by NESO, through Elexon. Actual is NESO's first estimate.", "Every half hour."));
+  put("s-pay", plateText(s, "pay", "Measured", "Elexon's first figures, worked out from NESO's instructions. Grid Canary adds them up.", "Every half hour, about 20 minutes after it ends."));
   put("s-pri", plateText(s, "price", "Measured", "Prices from the power exchanges, power by type from NESO, both through Elexon. Grid Canary averages the power readings for each half hour.", "Every half hour.") + "<br>" + plateText(s, "price", "Estimate", "Solar: by Sheffield Solar.", "Every half hour.", s.raw?.sunday) + (NXT.at ? "<br>" + plateText(s, "next", "Published", `Prices next door: Bundesnetzagentur | SMARD.de, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Turned into pounds at the European Central Bank rate for ${dm(Date.parse(NXT.at.rateDay))}, €1 = £${NXT.at.rate.toFixed(3)}.`, "Once a day, for the next day.", NXT.at.zones[NXT.pick]?.url) : ""));
   put("s-log", plateText(s, "notices", "Published", "By NESO, through Elexon.", "As NESO posts them."));
 }
@@ -977,7 +1082,12 @@ async function loadDemand() {
 }
 jobs.plan = [3e5, loadDemand];
 async function loadPrices() {
-  const [a, b] = priView(), end = Math.min(b, Date.now()), need = []; for (let t = a; t < end; t += HALF) if (!PRI.mix[t]?.done) need.push(t);
+  const live = Math.ceil(Date.now() / HALF) * HALF; if (PRI.back) await loadSpan(live - SPAN, live);
+  if (STORY.h > 6) await loadSpan(live - 27 * HOUR, live - 24 * HOUR);
+  now.raw.price = null; await loadSpan(...priView(), true);
+}
+async function loadSpan(a, b, shown) {
+  const end = Math.min(b, Date.now()), need = []; for (let t = a; t < end; t += HALF) if (!PRI.mix[t]?.done) need.push(t);
   const mid = `/balancing/pricing/market-index?from=${iso(a)}&to=${iso(b - HALF)}&format=json`, gen = (p, q) => `/generation/outturn/summary?startTime=${iso(p)}&endTime=${iso(q)}&includeNegativeGeneration=true&format=json`;
   const sunUrl = `https://api.solar.sheffield.ac.uk/pvlive/api/v4/gsp/0?start=${iso(a + HALF)}&end=${iso(b)}`;
   const [cost, mix, sun] = await Promise.all([get(mid), need.length ? get(gen(need[0], Math.min(need.at(-1) + HALF, end))) : [], other(sunUrl).catch(() => null)]);
@@ -987,9 +1097,10 @@ async function loadPrices() {
   for (const t in sum) { const { n, v } = sum[t], m = {}; for (const k in v) m[k] = v[k] / n; m.done = n >= 6; PRI.mix[t] = m; }
   // Sheffield Solar stamps each figure with the end of its half hour
   for (const [, t, mw] of sun?.data || []) if (mw != null) PRI.sun[Date.parse(t) - HALF] = +mw;
-  now.raw.price = [API + mid, API + gen(a, end)]; now.raw.sunday = sunUrl;
+  if (shown) { now.raw.price = [API + mid, API + gen(a, end)]; now.raw.sunday = sunUrl; }
 }
 jobs.price = [3e5, loadPrices];
+jobs.pay = [3e5, loadPay];
 jobs.next = [36e5, async () => { const d = await other("https://raw.githubusercontent.com/padtrk/GridWatch/data/neighbours.json"); for (const c in d.zones) d.zones[c].by = Object.fromEntries(d.zones[c].eur); NXT.at = d; }];
 const reports = new Map();
 Object.assign(jobs, {
@@ -1108,6 +1219,9 @@ $("priBack").onclick = () => priMove(6 * HOUR); $("priFwd").onclick = () => priM
 for (const ev of ["pointerdown", "pointermove"]) $("priRec").addEventListener(ev, e => { const b = $("priRec").firstElementChild?.getBoundingClientRect(); if (!b) return; const [t0] = priView(), t = Math.floor((t0 + (e.clientX - b.left - 46) / (b.width - 58) * SPAN) / HALF) * HALF; if (t !== PRI.pick) { PRI.pick = t; prices(now); } });
 $("priRec").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { PRI.pick = null; prices(now); } });
 $("priNext").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (!b) return; const c = b.dataset.c; NXT.pick = NXT.pick === c ? null : c; prices(now); plates(now); $("priNext").querySelector(`[data-c="${c}"]`)?.focus({ preventScroll: true }); });
+$("stPick").onclick = async e => { const b = e.target.closest("button[data-h]"); if (!b) return; STORY.h = +b.dataset.h; story(now); try { await loadPrices(); } catch (x) { console.warn("price", x.message); } if (!replaying) paint(now); };
+// The 12-hour payment total needs many small requests, so it waits until someone scrolls to it
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); PAY.seen = true; loadPay().then(() => { if (!replaying) paint(now); }).catch(e => console.warn("pay", e.message)); } }, { rootMargin: "200px" }).observe($("pay"));
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => $("tour").classList.contains("picking") ? placePick() : replaying ? (show(at), place()) : (recorder(now), demand(now), prices(now)), 150); });
 </script>
 </body>
