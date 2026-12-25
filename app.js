@@ -24,6 +24,8 @@ const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 // One script runs all five pages. Asking for a part that isn't on this page gives a blank stand-in, so nothing breaks.
 const standIn = {}, has = id => !!document.getElementById(id), $ = id => document.getElementById(id) || (standIn[id] ||= Object.assign(document.createElement("div"), { id }));
 const PAGE = document.body.dataset.page, ROOT = document.body.dataset.root, HOME = PAGE === "", TITLE = document.title, CHARTS = ["demRec", "srcRec", "priRec"].some(has);
+// The menu stays in view while the name above it scrolls off, so measure both
+{ const mast = document.querySelector(".mast"), fit = () => { const lift = mast.querySelector(".brand")?.offsetHeight || 0, r = document.documentElement.style; r.setProperty("--lift", lift + "px"); r.setProperty("--tabs", mast.offsetHeight - lift + "px"); }; fit(); addEventListener("resize", fit); document.fonts?.ready.then(fit); }
 // Where each step's chapter lives, and links that take the chosen moment with them
 const PLACE = { demchart: "power", sources: "power", price: "market", pay: "market", seas: "cables", lines: "map", steady: "" };
 if (HOME && PLACE[location.hash.slice(1)]) location.replace(PLACE[location.hash.slice(1)] + "/" + location.hash); // links made before the page was split
@@ -959,7 +961,7 @@ function place() {
       if (left === Math.min(Math.max(10, r.left + r.width / 2 - cw / 2), innerWidth - cw - 10)) top = innerHeight - ch - 10; } }
   co.style.top = top + "px"; co.style.left = left + "px";
 }
-function bring() { const r = target(); if (r && (r.top < 50 || r.bottom > innerHeight - 20)) scrollTo({ top: Math.max(0, scrollY + r.top - Math.min(110, innerHeight * .14)), behavior: calm ? "auto" : "smooth" }); }
+function bring() { const r = target(); if (r && (r.top < 70 || r.bottom > innerHeight - 20)) scrollTo({ top: Math.max(0, scrollY + r.top - Math.min(110, innerHeight * .14)), behavior: calm ? "auto" : "smooth" }); }
 // Moving on runs the clock forward quickly, then stops and waits. Nothing moves while you read.
 function goTo(n) {
   clearInterval(goTimer); step = n; const to = RP.tour[n][0], from = at;
