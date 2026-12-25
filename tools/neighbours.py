@@ -1,40 +1,36 @@
 """Collects next-day auction prices for the countries at the other end of Britain's cables.
-Source: Energy-Charts (Fraunhofer ISE), data Bundesnetzagentur | SMARD.de, CC BY 4.0. Pounds use the European Central Bank's daily rate.
-A zone is only kept if its own reply says CC BY 4.0, because the terms differ by country and could change."""
+Source: Bundesnetzagentur | SMARD.de, the German energy regulator's market data site, CC BY 4.0.
+Pounds use the European Central Bank's latest daily rate. Ireland isn't on SMARD."""
 import json, re, sys, time, urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
-ZONES = {"FR": "France", "BE": "Belgium", "NL": "Netherlands", "DK1": "Denmark", "NO2": "Norway"}
-HALF = 1800
+# SMARD's number for each country's price, as listed in github.com/bundesAPI/smard-api
+ZONES = {"France": 254, "Belgium": 4996, "Netherlands": 256, "Denmark": 252, "Norway": 4997}
+ROOT = "https://www.smard.de/app/chart_data"
 
 def fetch(url):
-    for wait in (0, 20, 60):
+    err = None
+    for wait in (0, 10, 30):
         time.sleep(wait)
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GridCanary (github.com/padtrk/GridWatch)"}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GridCanary (github.com/padtrk/GridWatch)"}), timeout=20) as r:
                 return r.read().decode()
         except Exception as e:
-            print(url, e); err = e
+            print(url, e, flush=True); err = e
     raise err
 
 xml = fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml")
-rate = float(re.search(r"currency='GBP' rate='([\d.]+)'", xml).group(1)); rate_day = re.search(r"time='([\d-]+)'", xml).group(1)
+rate = float(re.search(r"currency=['\"]GBP['\"] rate=['\"]([\d.]+)", xml).group(1)); rate_day = re.search(r"time=['\"]([\d-]+)", xml).group(1)
 assert 0.5 < rate < 1.5, rate
-today = datetime.now(timezone.utc).date(); a, b = today - timedelta(days=8), today + timedelta(days=1)
 out = {"made": int(time.time() * 1000), "rate": rate, "rateDay": rate_day, "zones": {}}
-for z, name in ZONES.items():
-    url = f"https://api.energy-charts.info/price?bzn={z}&start={a}&end={b}"
-    try: d = json.loads(fetch(url))
-    except Exception: continue
-    lic = d.get("license_info") or ""
-    if "CC BY 4.0" not in lic: print("SKIPPED", name, "licence:", lic); continue
-    rows = sorted((t, p) for t, p in zip(d["unix_seconds"], d["price"]) if p is not None)
-    if not rows or "EUR" not in d.get("unit", ""): print("SKIPPED", name, d.get("unit")); continue
-    halves = {}
-    for i, (t, p) in enumerate(rows):
-        step = min(3600, rows[i + 1][0] - t if i + 1 < len(rows) else t - rows[i - 1][0])   # 15, 30 or 60 minutes
-        for h in range(t // HALF * HALF, t + step, HALF): halves.setdefault(h, []).append(p)
-    out["zones"][name] = {"licence": lic, "url": url, "eur": [[h, round(sum(v) / len(v), 2)] for h, v in sorted(halves.items())]}
-    print(name, len(rows), "prices,", len(halves), "half hours, last", datetime.fromtimestamp(max(halves), timezone.utc)); time.sleep(3)
+for name, n in ZONES.items():
+    try:
+        weeks = json.loads(fetch(f"{ROOT}/{n}/DE/index_hour.json"))["timestamps"][-2:]   # one file a week
+        urls = [f"{ROOT}/{n}/DE/{n}_DE_hour_{w}.json" for w in weeks]
+        eur = {t: p for u in urls for t, p in json.loads(fetch(u))["series"] if p is not None}
+    except Exception as e: print("MISSED", name, e, flush=True); continue
+    if not eur: print("EMPTY", name); continue
+    out["zones"][name] = {"url": urls[-1], "eur": sorted(eur.items())}
+    print(name, len(eur), "hours, last", datetime.fromtimestamp(max(eur) / 1000, timezone.utc), flush=True)
 if not out["zones"]: sys.exit("No prices collected")
 json.dump(out, open("neighbours.json", "w"), separators=(",", ":"))
