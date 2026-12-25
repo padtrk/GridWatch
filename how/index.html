@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>How the UK electricity grid works, from your kettle to your bill | Grid Canary</title>
+<meta name="description" content="A simple step-by-step guide to how Britain's electricity grid works, with live numbers: what happens when you switch on a kettle, who makes the power, who sets the price and what you pay.">
+<meta name="theme-color" content="#23272b">
+<link rel="stylesheet" href="../style.css?v=3">
+</head>
+<body data-page="how" data-root="../">
+<header class="mast"><a class="brand" href="../" data-go="">Grid Canary</a>
+<nav class="tabs" aria-label="Pages"><ul><li><a href="../" data-go=""><span class="wd">Control room</span><span class="sh">Home</span></a></li><li><a href="../power/" data-go="power">Power</a></li><li><a href="../market/" data-go="market">Market</a></li><li><a href="../cables/" data-go="cables"><span class="wd">Cables abroad</span><span class="sh">Cables</span></a></li><li><a href="../map/" data-go="map">Map</a></li><li><a href="../bill/" data-go="bill">Your bill</a></li><li><a href="../how/" data-go="how" aria-current="page">How it works</a></li></ul></nav></header>
+<div class="strip intro short">
+  <h1>I don't know how it all works</h1>
+  <p class="lede">Fair enough. Here it is in eight steps, from your kettle to your bill, with live numbers along the way.</p>
+  <p class="src" id="src" data-mode="saved"><span class="pip"></span><span id="srcText"></span></p>
+</div>
+
+<main>
+  <div class="walk slab" id="walk">
+    <div class="pic" id="pic" aria-hidden="true"></div>
+    <div class="steps" id="steps">
+      <section class="step" id="step-1" aria-labelledby="h-1" tabindex="-1">
+        <h2 id="h-1"><span class="no">1</span>You switch on a kettle</h2>
+        <p>It needs about 3 kilowatts. The wires can't store any, so that power has to be made <strong>as you use it</strong>.</p>
+        <p class="livebit" id="live-1"></p>
+        <p><a class="more" href="../power/" data-go="power">What Britain is using now</a></p>
+      </section>
+      <section class="step" id="step-2" aria-labelledby="h-2" tabindex="-1">
+        <h2 id="h-2"><span class="no">2</span>Making and using must match</h2>
+        <p>Every second of the day. If people use more than is being made, the grid's big spinning machines slow down a touch. Use less, and they speed up.</p><p>One number shows it: <strong>frequency</strong>. It should be 50 hertz. Batteries and pumped water can help out, but not for long.</p>
+        <p class="livebit" id="live-2"></p>
+        <p><a class="more" href="../#steady" data-go="" data-at="#steady">See it live</a></p>
+      </section>
+      <section class="step" id="step-3" aria-labelledby="h-3" tabindex="-1">
+        <h2 id="h-3"><span class="no">3</span>So who makes it?</h2>
+        <p>Wind and sun, when there is any. Nuclear, day and night. <strong>Gas fills most gaps</strong>, because it can go up and down when asked. And some comes by cable from abroad.</p>
+        <p class="livebit" id="live-3"></p>
+        <p><a class="more" href="../power/#sources" data-go="power" data-at="#sources">Where it's coming from now</a></p>
+      </section>
+      <section class="step" id="step-4" aria-labelledby="h-4" tabindex="-1">
+        <h2 id="h-4"><span class="no">4</span>Price decides who runs</h2>
+        <p>Power is traded in half-hour slots. The cheapest to run usually go first: wind, sun, nuclear. Dearer plants are added until there's enough.</p><p>The last one needed <strong>roughly sets the price for everyone</strong>. Often, that's gas.</p>
+        <p class="livebit" id="live-4"></p>
+        <p><a class="more" href="../market/#price" data-go="market" data-at="#price">Today's price</a></p>
+      </section>
+      <section class="step" id="step-5" aria-labelledby="h-5" tabindex="-1">
+        <h2 id="h-5"><span class="no">5</span>Then it has to reach you</h2>
+        <p>Pylons carry it across the country. Local cables bring it down your street.</p><p>But lines can fill up, like a motorway. The best-known jam is between <strong>Scotland's wind farms and England's cities</strong>. Cables under the sea join us to our neighbours too.</p>
+        <p class="livebit" id="live-5"></p>
+        <p><a class="more" href="../map/" data-go="map">See the map</a></p>
+      </section>
+      <section class="step" id="step-6" aria-labelledby="h-6" tabindex="-1">
+        <h2 id="h-6"><span class="no">6</span>Someone fixes what's left over</h2>
+        <p>Trading never gets it exactly right. So engineers in a control room pay some plants to make more, and others to make less.</p><p>Too much wind in Scotland, and no room on the lines? They pay a wind farm there to <strong>turn down</strong>, and often a gas plant further south to <strong>turn up</strong>.</p>
+        <p class="livebit" id="live-6"></p>
+        <p><a class="more" href="../#stage">Now look at the desk</a></p>
+      </section>
+      <section class="step" id="step-7" aria-labelledby="h-7" tabindex="-1">
+        <h2 id="h-7"><span class="no">7</span>When it goes wrong, it goes fast</h2>
+        <p>On 9 August 2019, lightning hit a line north of London. A wind farm and a gas plant dropped off within seconds.</p><p>Frequency fell to 48.8. To save the rest of the grid, automatic cuts switched off <strong>more than a million customers</strong>. It took 76 seconds.</p>
+        <p class="livebit" id="live-7"></p>
+        <p><a class="more" href="../?replay=2019">Replay that day</a></p>
+      </section>
+      <section class="step" id="step-8" aria-labelledby="h-8" tabindex="-1">
+        <h2 id="h-8"><span class="no">8</span>And then comes the bill</h2>
+        <p id="hBill">That kettle cost you a few pence. About half was for the power itself. The rest was for wires, schemes and running your supplier.</p>
+        <p class="livebit" id="live-8"></p>
+        <p><a class="more" href="../bill/" data-go="bill">See where your money goes</a></p>
+      </section>
+    </div>
+    <div class="walkbar" id="walkbar" hidden><button class="ghost" id="wBack" type="button">Back</button><div class="dots" id="dots"></div><button class="key" id="wNext" type="button">Next</button></div>
+  </div>
+</main>
+
+<footer>
+  <p><strong>Unofficial, and a starting point rather than proof.</strong> Every figure links to its raw data, so you can check it.</p>
+  <p><strong>Who's who.</strong> NESO, the National Energy System Operator, runs the grid. Elexon publishes NESO's data, and outage reports from power companies. Sheffield Solar is a University of Sheffield project that estimates solar output.</p>
+  <p>Grid Canary is unofficial. NESO and Elexon have not checked it.</p>
+  <p>Contains BMRS data © Elexon Limited copyright and database right. Prices abroad: Bundesnetzagentur | SMARD.de. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive">Sheffield Solar PV_Live</a>. Map: regions, substations and demand shares from NESO open data, and plant positions, through <a href="https://github.com/andrewlyden/PyPSA-GB">PyPSA-GB</a>. Lines are simplified and date from 2020. Supported by National Energy SO Open Data. Station names from the <a href="https://github.com/OSUKED/Power-Station-Dictionary">Power Station Dictionary</a>. Coastlines from Natural Earth.</p>
+  <p>Bill and supplier figures from <a href="https://www.ofgem.gov.uk/">Ofgem</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+</footer>
+<script src="../app.js?v=3"></script>
+<script src="how.js?v=3"></script>
+</body>
+</html>

@@ -253,4 +253,34 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 .next span{display:block;font-size:1.05rem;margin-bottom:8px;max-width:62ch}.next span:empty{display:none}.next b{font:600 1.35rem/1.2 var(--cond)}.next b:after{content:" →"}.next:hover{filter:brightness(1.07)}
 .next+.next{background:var(--slab);color:var(--text)}.next+.next b{color:var(--brass-lt)}
 @media(min-width:720px){.brand{padding:17px 12px 10px}.tabs li{flex:0 1 auto}.tabs a{padding:13px 24px 12px;font-size:1.12rem}.mast.home{padding-top:4px}}
-@media(max-width:374px){.tabs a{font-size:.9rem;padding:14px 3px 13px}.tabs ul{gap:2px}.mast{padding:0 4px}}
+/* Seven tabs: shorter names on a phone, and the row slides sideways if it still doesn't fit */
+.sh{display:none}
+@media(max-width:719px){.wd{display:none}.sh{display:inline}.mast{padding:0 4px}.brand{padding-left:14px}.tabs ul{flex-wrap:nowrap;gap:2px;overflow-x:auto;scrollbar-width:none}.tabs li{flex:1 0 auto}.tabs a{font-size:.9rem;padding:15px 4px 14px;white-space:nowrap}}
+@media(min-width:720px) and (max-width:900px){.tabs a{padding:13px 12px 12px;font-size:1.02rem}}
+.new a{display:inline-block;font-weight:600;color:#1a1204;background:linear-gradient(#f0d798,#c4964a);border-radius:4px;padding:12px 16px;text-decoration:none}.new a:after{content:" →"}.new a:hover{filter:brightness(1.07)}
+
+/* Your bill */
+.sub{font:600 1.25rem/1.2 var(--cond);margin:26px 0 0}
+.money li{grid-template-columns:1fr auto;padding-bottom:4px}.money .t{font-weight:600}.money .why{grid-column:1/-1;color:var(--dim);font-size:.95rem;margin:0;max-width:66ch}.money b{font-size:1.25rem}
+.flowmap{display:grid;gap:22px 14px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+.fcard{position:relative;min-width:0;background:#ffffff0a;border:1px solid #ffffff2e;border-top:4px solid var(--brass-lt);border-radius:3px;padding:13px 15px 15px}.fcard h3{font-size:1.1rem}.fcard p{margin-top:5px}.fcard b{font:600 1.35rem/1.1 var(--cond);color:var(--brass-lt)}.fcard .dim{color:var(--dim);font-size:.95rem}.fcard a{display:inline-block;margin-top:9px;font-weight:600}
+.fcard.you{background:linear-gradient(#f0d798,#c4964a);color:#1a1204}.fcard.you b{color:#1a1204}
+.fcard.sup:before,.fcard.sup:after{content:"";position:absolute;left:50%;width:22px;height:16px;background:var(--brass-lt);clip-path:polygon(35% 0,65% 0,65% 45%,100% 45%,50% 100%,0 45%,35% 45%);transform:translateX(-50%)}.fcard.sup:before{top:-23px}.fcard.sup:after{bottom:-20px}
+.names{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;max-width:72ch}.names li{border-left:3px solid var(--brass-lt);padding-left:13px}.names b{color:var(--brass-lt)}
+@media(min-width:720px){.flowmap{grid-template-columns:repeat(2,minmax(0,1fr))}.fcard.you,.fcard.sup{grid-column:1/-1;justify-self:center;width:min(560px,100%);text-align:center}}
+@media(min-width:1000px){.flowmap{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* How it works: one picture that travels along the wire, one step at a time */
+.walk{padding:0;overflow:hidden;grid-column:1/-1}#bPick button[aria-pressed=true]{border-color:var(--brass-lt);color:var(--brass-lt)}.pic{background:#101c24;border-bottom:3px solid var(--brass)}.pic svg{width:100%;height:auto;aspect-ratio:4/3}
+.pic .cam{transition:transform 1.1s cubic-bezier(.45,.05,.3,1)}.pic .cell{transition:opacity .8s;opacity:.28}.pic .cell.on{opacity:1}
+.pic .spin{animation:spin 7s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}.pic .run{stroke-dasharray:3 13;animation:run 1s linear infinite}@keyframes run{to{stroke-dashoffset:-16}}
+.pic .steam{animation:steam 3s ease-in-out infinite}@keyframes steam{50%{opacity:.25;transform:translateY(-6px)}}.pic .bolt{animation:bolt 3.4s steps(1) infinite}@keyframes bolt{0%,62%{opacity:1}63%,70%{opacity:0}71%,80%{opacity:1}81%,100%{opacity:.4}}
+.steps{padding:20px 18px 4px}.js .step{display:none}.js .step.on{display:block}.step:focus{outline:none}.step p{margin-top:10px;max-width:60ch;font-size:1.08rem}.js .steps{min-height:20.5em}.step+.step{margin-top:26px}.js .step+.step{margin-top:0}
+.livebit{border-left:5px solid var(--brass-lt);background:#ffffff0a;padding:10px 13px;font-weight:600;color:var(--brass-lt)}.livebit:empty{display:none}.more{font-weight:600}.more:after{content:" →"}
+.walkbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px 20px}.walkbar[hidden]{display:none}.walkbar .key,.walkbar .ghost{padding:15px 22px;min-width:96px}.walkbar .ghost:disabled{opacity:.35}
+.dots button{width:24px;height:32px;padding:0;border:0;background:none}.dots{display:flex}.dots button:before{content:"";display:block;width:11px;height:11px;margin:auto;border-radius:50%;border:1.5px solid var(--brass-lt)}.dots [aria-current]:before{background:var(--brass-lt)}
+.short{padding-top:18px;padding-bottom:16px;gap:8px}
+@media(max-width:719px){.walk{margin:0 -12px;border-radius:0}.dots button{width:17px}.walkbar{padding:14px 16px 20px;gap:6px}.walkbar .key,.walkbar .ghost{padding:15px 14px;min-width:82px;white-space:nowrap}}
+@media(min-width:720px){.pic svg{aspect-ratio:2/1;max-height:62vh}.steps{padding:24px 32px 4px}.js .steps{min-height:16em}.walkbar{padding:14px 32px 26px}.walk{width:100%;max-width:900px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.pic *{animation:none!important;transition:none!important}}
+.step{scroll-margin-top:calc(75vw + 72px)}@media(min-width:720px){.step{scroll-margin-top:calc(min(62vh,450px) + 80px)}}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What makes up your electricity bill, and who gets the money | Grid Canary</title>
+<meta name="description" content="Where the money on a typical UK electricity bill goes: buying power, wires, balancing the grid, government schemes and your supplier. And who all the companies are.">
+<meta name="theme-color" content="#23272b">
+<link rel="stylesheet" href="../style.css?v=3">
+</head>
+<body data-page="bill" data-root="../">
+<header class="mast"><a class="brand" href="../" data-go="">Grid Canary</a>
+<nav class="tabs" aria-label="Pages"><ul><li><a href="../" data-go=""><span class="wd">Control room</span><span class="sh">Home</span></a></li><li><a href="../power/" data-go="power">Power</a></li><li><a href="../market/" data-go="market">Market</a></li><li><a href="../cables/" data-go="cables"><span class="wd">Cables abroad</span><span class="sh">Cables</span></a></li><li><a href="../map/" data-go="map">Map</a></li><li><a href="../bill/" data-go="bill" aria-current="page">Your bill</a></li><li><a href="../how/" data-go="how">How it works</a></li></ul></nav></header>
+<div class="strip intro">
+  <h1>Where does your electricity money go?</h1>
+  <p class="lede">What a typical home in Britain pays each month, and who ends up with it. Unlike the other pages, most of this changes every three months, not every minute.</p>
+  <p class="src" id="src" data-mode="saved"><span class="pip"></span><span id="srcText"></span></p>
+  <p id="flagbar" class="flagbar" aria-live="polite">Is the grid in trouble? All eight warning checks are in the <a href="../" data-go="">control room</a>.</p>
+</div>
+
+<main>
+  <div class="journey">
+  <section class="slab" id="money" aria-labelledby="mo">
+    <h2 id="mo">Your money, bit by bit</h2>
+    <p class="flagbar on" id="bOld" hidden></p>
+    <div class="scroll" id="bPick" role="group" aria-label="Which prices"></div>
+    <p class="netbig"><b id="bTot"></b><span>a month for electricity</span></p>
+    <p class="lede" id="bUse"></p>
+    <ul class="bars money" id="bParts"></ul>
+    <p class="lede" id="bNote"></p>
+    <div class="from" id="s-bill"></div>
+  </section>
+
+  <section class="slab" id="today" aria-labelledby="td">
+    <h2 id="td">Why a wild day doesn't show up on your bill</h2>
+    <p class="state" id="bNow"></p>
+    <p class="lede">Suppliers buy most of a home's power months ahead, so one bad afternoon barely touches it. If prices stay high for weeks, though, it feeds into Ofgem's next price cap. Some tariffs, such as trackers, do follow the daily price.</p>
+    <p class="lede">The two figures aren't quite like for like. Suppliers buy extra to cover power lost in the wires, and homes use more at dear times of day.</p>
+    <div class="from" id="s-now"></div>
+  </section>
+
+  <section class="slab" id="who" aria-labelledby="wh">
+    <h2 id="wh">Follow the money: who's who</h2>
+    <p class="lede">You only ever pay one company. It passes most of the money on.</p>
+    <div class="flowmap">
+      <div class="fcard you"><h3>You</h3><p>pay <b data-m="total"></b> a month</p></div>
+      <div class="fcard sup"><h3>Your supplier</h3><p>is left with <b data-m="supplier,debt,profit,other,vat"></b> for its own costs, fees and profit</p><p class="dim">Sends the bill, buys the power and answers the phone. It doesn't own your wires, so switching never changes who fixes a power cut.</p></div>
+      <div class="fcard"><h3>Power stations, wind and solar farms</h3><p>get <b data-m="power,ready"></b></p><p class="dim">They make the power, or stand ready to. The cables from abroad sell in here too.</p><a href="../power/" data-go="power">What's running now</a></div>
+      <div class="fcard"><h3>Network companies</h3><p>get <b data-m="wires"></b></p><p class="dim">They own the pylons and the cables in your street. Each area has just one, so Ofgem limits what they can charge.</p><a href="../map/" data-go="map">See the network</a></div>
+      <div class="fcard"><h3>NESO, the control room</h3><p>spends <b data-m="balancing"></b></p><p class="dim">Publicly owned. It pays plants to turn up or down so the grid balances and the lines don't overload.</p><a href="../market/#pay" data-go="market" data-at="#pay">Who it's paying now</a></div>
+      <div class="fcard"><h3>Government schemes</h3><p>get <b data-m="policy"></b></p><p class="dim">Support promised to older wind, solar and other green power, and help for poorer homes.</p></div>
+    </div>
+    <p class="lede">And watching over them all: <strong>Ofgem</strong>, the regulator. It sets the price cap and the rules. <strong>Elexon</strong> keeps the score, working out who made, used and owes what.</p>
+  </section>
+
+  <section class="slab" id="names" aria-labelledby="nm">
+    <h2 id="nm">The big names, and what they really do</h2>
+    <h3 class="sub">Who supplies Britain's homes</h3>
+    <ul class="bars" id="bShare"></ul>
+    <p class="lede" id="bShareN"></p>
+    <h3 class="sub">Some do more than one job</h3>
+    <ul class="names">
+      <li><b>EDF</b> sells to homes. It also runs all Britain's working nuclear stations, and owns 80% of them.</li>
+      <li><b>British Gas</b> sells to homes. Its owner, Centrica, has the other 20% of those nuclear stations.</li>
+      <li><b>ScottishPower</b> is in all three camps. It sells to homes and owns wind farms, and its sister company owns wires in southern Scotland, Merseyside and north Wales. All belong to Spain's Iberdrola.</li>
+      <li><b>E.ON</b> sells to homes. It bought OVO in October 2026, though the OVO name carries on for now.</li>
+      <li><b>SSE</b> no longer sells to homes. It passed those customers to OVO in 2020. It still makes power and owns wires, including the pylons in northern Scotland.</li>
+      <li><b>National Grid</b> owns the pylons in England and Wales, and local wires in the Midlands, south Wales and the South West. It sells nothing to homes, and it hasn't run the control room since October 2024. That's NESO now.</li>
+    </ul>
+    <p class="lede">The bars update by themselves. This list was checked by hand in December 2026.</p>
+    <div class="from" id="s-share"></div>
+  </section>
+  <a class="next" href="../how/" data-go="how"><b>New to all this? Start with a kettle</b></a>
+  </div>
+</main>
+
+<footer>
+  <p><strong>Unofficial, and a starting point rather than proof.</strong> Every figure links to its raw data, so you can check it.</p>
+  <p><strong>Who's who.</strong> NESO, the National Energy System Operator, runs the grid. Elexon publishes NESO's data, and outage reports from power companies. Sheffield Solar is a University of Sheffield project that estimates solar output.</p>
+  <p>Grid Canary is unofficial. NESO and Elexon have not checked it.</p>
+  <p>Contains BMRS data © Elexon Limited copyright and database right. Prices abroad: Bundesnetzagentur | SMARD.de. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive">Sheffield Solar PV_Live</a>. Map: regions, substations and demand shares from NESO open data, and plant positions, through <a href="https://github.com/andrewlyden/PyPSA-GB">PyPSA-GB</a>. Lines are simplified and date from 2020. Supported by National Energy SO Open Data. Station names from the <a href="https://github.com/OSUKED/Power-Station-Dictionary">Power Station Dictionary</a>. Coastlines from Natural Earth.</p>
+  <p>Bill and supplier figures from <a href="https://www.ofgem.gov.uk/">Ofgem</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+</footer>
+<script src="../app.js?v=3"></script>
+<script src="bill.js?v=3"></script>
+</body>
+</html>
