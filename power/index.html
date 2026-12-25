@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What's powering Britain right now? Demand and sources, live | Grid Canary</title>
+<meta name="description" content="How much electricity Britain is using against the forecast, and how much comes from gas, wind, nuclear, solar and cables abroad.">
+<meta name="theme-color" content="#23272b">
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body data-page="power" data-root="../">
+<header class="mast"><a class="brand" href="../" data-go="">Grid Canary</a>
+<nav class="tabs" aria-label="Pages"><ul><li><a href="../" data-go="">Control room</a></li><li><a href="../power/" data-go="power" aria-current="page">Power</a></li><li><a href="../market/" data-go="market">Market</a></li><li><a href="../cables/" data-go="cables">Cables abroad</a></li><li><a href="../map/" data-go="map">Map</a></li></ul></nav></header>
+<div class="strip intro">
+  <h1>What's keeping Britain's lights on?</h1>
+  <p class="lede">How much power is needed, and what's supplying it. Touch either chart and everything here moves to that half hour.</p>
+  <p class="src" id="src" data-mode="saved"><span class="pip"></span><span id="srcText"></span></p>
+  <p id="flagbar" class="flagbar" aria-live="polite">Is the grid in trouble? All eight warning checks are in the <a href="../" data-go="">control room</a>.</p>
+</div>
+
+<main>
+  <div class="journey" id="journey">
+  <div class="clockbar" id="clockbar"><p id="cbText" aria-live="off"></p><div><button class="ghost" id="tvBack" type="button">Earlier</button><button class="ghost" id="tvFwd" type="button">Later</button><button class="ghost" id="tvNow" type="button">Now</button></div></div>
+
+  <section class="slab dem" id="demchart" aria-labelledby="dq">
+    <h2 id="dq">How much power does Britain need?</h2>
+    <p class="state" id="demState"></p>
+    <p class="lgd"><span class="a"><i></i>Demand on the main grid</span><span class="p"><i></i>NESO's forecast from the day before</span></p>
+    <figure><div class="paper" id="demRec"></div><figcaption id="demCap" aria-live="off"></figcaption></figure>
+    <p class="lede">Demand here is what the main grid has to supply. Rooftop solar and small local generators lower it, so a gap can be down to the weather, not just what people are switching on.</p>
+    <div class="from" id="s-dem"></div>
+    <p class="hand" id="hand1"></p>
+  </section>
+
+  <section class="slab mix" id="sources" aria-labelledby="x">
+    <h2 id="x">Where is it coming from?</h2>
+    <p class="state" id="mixCap"></p>
+    <div class="duo"><div><ul class="bars" id="bars"></ul><p class="lede" id="mixOut"></p></div><div id="sums"></div></div>
+    <figure id="srcFig"><div class="paper" id="srcRec"></div><figcaption id="srcCap" aria-live="off"></figcaption></figure>
+    <div class="from" id="s-mix"></div>
+  </section>
+
+  <a class="next" href="../market/" data-go="market"><span id="hand2"></span><b>Next: why does power cost this much?</b></a>
+  </div>
+</main>
+
+<footer>
+  <p><strong>Unofficial, and a starting point rather than proof.</strong> Every figure links to its raw data, so you can check it.</p>
+  <p><strong>Who's who.</strong> NESO, the National Energy System Operator, runs the grid. Elexon publishes NESO's data, and outage reports from power companies. Sheffield Solar is a University of Sheffield project that estimates solar output.</p>
+  <p>Grid Canary is unofficial. NESO and Elexon have not checked it.</p>
+  <p>Contains BMRS data © Elexon Limited copyright and database right. Prices abroad: Bundesnetzagentur | SMARD.de. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive">Sheffield Solar PV_Live</a>. Map: regions, substations and demand shares from NESO open data, and plant positions, through <a href="https://github.com/andrewlyden/PyPSA-GB">PyPSA-GB</a>. Lines are simplified and date from 2020. Supported by National Energy SO Open Data. Station names from the <a href="https://github.com/OSUKED/Power-Station-Dictionary">Power Station Dictionary</a>. Coastlines from Natural Earth.</p>
+</footer>
+<script src="../app.js?v=1"></script>
+</body>
+</html>
