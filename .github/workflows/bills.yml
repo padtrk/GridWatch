@@ -1,0 +1,13 @@
+name: Bill figures
+on:
+  push:
+    branches: [bills-dev]
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q openpyxl && python3 tools/bills.py
