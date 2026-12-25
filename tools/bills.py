@@ -10,16 +10,19 @@ for l in links[:26]: print(l)
 def book(key):
     u=next(a for a,t in links if key(a+" "+t)); print("##BOOK",u); return openpyxl.load_workbook(io.BytesIO(get(u)),read_only=True,data_only=True)
 
+
 b=book(lambda s:"Annex 9" in s and ".xlsx" in s)
-for i,r in enumerate(b["1c Consumption adjusted levels"].iter_rows(values_only=True)):
-    if 36<=i<=54 or i==18: print(i,r[1],[x if isinstance(x,str) else x and round(x,2) for x in r[26:34]])
+for i,r in enumerate(b["Notes"].iter_rows(values_only=True)):
+    v=[str(x)[:260] for x in r if x is not None]
+    if v and re.search(r"DF|CM|SMNCC|DRC|EBIT|HAP|evelisation|IC|Policy|Core",str(v)): print("N",i,v)
 b=book(lambda s:"etwork" in s and "lectricity" in s and ".xlsx" in s)
-for i,r in enumerate(b["1a Network Cost Allowance-Elec"].iter_rows(values_only=True)):
-    v=[(j,(round(x,3) if isinstance(x,float) else str(x)[:60])) for j,x in enumerate(r) if x is not None]
-    if v and (i<14 or i>58): print(i,v[:4],"...",v[-7:])
-b=book(lambda s:"etwork" in s and "gas" in s.lower() and ".xlsx" in s) if 0 else None
-h=get("https://www.ofgem.gov.uk/news-and-insight/data/data-portal/retail-market-indicators").decode()
-print("LEN",len(h)); 
-for k in ("Octopus","market share","_o5LqZ5Dk","chart-c","drupalSettings"):
-    p=[m.start() for m in re.finditer(k,h)]; print(k,len(p)); 
-    for q in p[:2]: print("   ",h[max(0,q-200):q+700].replace("\n"," "))
+for n in ("2c BSUoS","1a Network Cost Allowance-Elec"):
+  hdr=None
+  for i,r in enumerate(b[n].iter_rows(values_only=True)):
+    if i<45 or n[0]=="1" and i<72:
+      p=[(j,str(x)[:32]) for j,x in enumerate(r[:8]) if x is not None]
+      q=[x if not isinstance(x,float) else round(x,3) for x in r[36:46]]
+      if p or any(x is not None for x in q): print(n[:2],i,p,"|",[str(x)[:34] for x in q])
+for u in ("https://cloud.highcharts.com/embed/_o5LqZ5Dk","https://cloud.highcharts.com/inject/_o5LqZ5Dk","https://cloud.highcharts.com/show/_o5LqZ5Dk"):
+    try: d=get(u).decode(); print("HC",u,len(d),d[:5000])
+    except Exception as e: print("HC",u,e)
