@@ -104,6 +104,12 @@ figure{margin:0;min-width:0}
 .from b{display:inline-block;background:#1a1204;color:#f0d798;border-radius:2px;padding:1px 7px 2px;margin-right:7px;font:600 .9rem/1.35 var(--cond)}
 .from a{color:#1a1204;font-weight:600}
 
+/* Planned against actual demand */
+.dem figure{margin-top:14px}.dem .paper{touch-action:pan-y;cursor:crosshair}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-weight:600}.lgd span{display:flex;align-items:center;gap:8px}
+.lgd i{width:30px;height:0;border-top:4px solid #ff8a70}.lgd .p i{border-top:4px dashed #f4ecd6}
+.scroll{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.scroll button{padding:13px 16px}.scroll button:disabled{opacity:.4;cursor:default}
+
 /* Mix */
 .bars{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:13px}
 .bars li{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:baseline}
@@ -218,7 +224,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 }
 @media(min-width:1000px){
   .stage{aspect-ratio:1200/950}main{grid-template-columns:repeat(12,1fr);gap:16px;padding-top:22px}
-  .work,.alerts{grid-column:1/-1}.board{grid-template-columns:repeat(4,minmax(0,1fr))}.freq,.log{grid-column:span 7}.cabl,.mix{grid-column:span 5}
+  .work,.alerts,.dem{grid-column:1/-1}.board{grid-template-columns:repeat(4,minmax(0,1fr))}.freq,.log{grid-column:span 7}.cabl,.mix{grid-column:span 5}
 }
 @media(prefers-reduced-motion:reduce){.flow{animation:none}.slot i,#scene,#scene *{transition:none!important;animation:none!important}}
 </style>
@@ -243,6 +249,16 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
     <h2 id="d">Eight live checks</h2>
     <p class="lede">These are the eight dials on the desk. Each lamp lights when its trigger is met, and each flag gets a level: 1 probably routine, 2 worth a look, 3 serious, 4 critical. The canary keeps singing through routine flags, goes quiet at worth a look, drops off its perch at serious or critical, and is covered up when there's no live data. The triggers are Grid Canary's own, not an official rating.</p>
     <ol class="board" id="board"></ol>
+  </section>
+
+  <section class="slab dem" id="demchart" aria-labelledby="dq">
+    <h2 id="dq">Is Britain using what was planned?</h2>
+    <p class="state" id="demState"></p>
+    <p class="lgd"><span class="a"><i></i>Actual demand</span><span class="p"><i></i>NESO's forecast from the day before</span></p>
+    <figure><div class="paper" id="demRec"></div><figcaption id="demCap" aria-live="off"></figcaption></figure>
+    <div class="scroll"><button class="ghost" id="demBack" type="button">Earlier</button><button class="ghost" id="demFwd" type="button">Later</button><button class="ghost" id="demNow" type="button">Back to now</button></div>
+    <p class="lede">Demand here is what the main grid has to supply. Rooftop solar and small local generators lower it, so a gap can be down to the weather, not just what people are switching on.</p>
+    <div class="from" id="s-dem"></div>
   </section>
 
   <section class="slab freq" aria-labelledby="f">
@@ -547,6 +563,38 @@ function recorder(s) {
   $("recCap").textContent = vals.length ? `The last hour. Lowest ${Math.min(...all).toFixed(2)}, highest ${Math.max(...all).toFixed(2)}. The green band is normal.` : "No readings for the last hour.";
 }
 
+// Planned against actual demand: a 12-hour window that moves with the clock, or back in time with the buttons.
+// "Planned" is NESO's last forecast made at least 22 hours before each half hour, the same rule as the Demand surprise check.
+const DEM = { act: {}, plan: {}, back: 0, pick: null }, HALF = 30 * MIN, SPAN = 12 * HOUR;
+const demView = () => { const b = Math.ceil(Date.now() / HALF) * HALF + (DEM.back ? 0 : 3 * HOUR) - DEM.back; return [b - SPAN, b]; };
+const g1 = mw => (mw / 1000).toFixed(1) + "GW", offBy = m => Math.abs(m) < 50 ? "Bang on forecast" : `${gw(m)} ${m > 0 ? "more" : "less"} than forecast`;
+function demand(s) {
+  $("demchart").hidden = s.mode === "replay"; if (s.mode === "replay") return;
+  const [t0, t1] = demView(), el = $("demRec"), w = Math.max(280, el.clientWidth), h = w > 560 ? 280 : 230, L = 46, R = 12, T = 12, B = 28, mid = t => t + HALF / 2;
+  const row = o => Object.entries(o).map(([t, r]) => ({ t: +t, mw: r.mw })).filter(p => p.t >= t0 && p.t < t1).sort((a, b) => a.t - b.t), A = row(DEM.act), P = row(DEM.plan), all = A.concat(P).map(p => p.mw);
+  $("demBack").disabled = false; $("demFwd").disabled = $("demNow").disabled = !DEM.back;
+  if (!all.length) { const txt = s.mode === "saved" ? "Connecting to the live feed." : "No figures for these hours yet."; say("demState", txt); el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${txt}"></svg>`; $("demCap").textContent = ""; return; }
+  const pad = Math.max(500, (Math.max(...all) - Math.min(...all)) * .1), lo = Math.floor((Math.min(...all) - pad) / 1000) * 1000, hi = Math.ceil((Math.max(...all) + pad) / 1000) * 1000;
+  const x = t => L + (t - t0) / SPAN * (w - L - R), y = v => T + (hi - v) / (hi - lo) * (h - T - B), stepY = [1000, 2000, 5000, 10000].find(k => (hi - lo) / k <= 7) || 20000, every = w > 560 ? 1 : 2;
+  let g = `<rect width="${w}" height="${h}" fill="#f4ecd6"/>`;
+  for (let v = Math.ceil(lo / stepY) * stepY; v <= hi; v += stepY) g += `<path d="M${L} ${y(v)}H${w - R}" stroke="#93b09a" stroke-width=".8"/><text x="${L - 7}" y="${y(v) + 4.5}" text-anchor="end">${v / 1000}</text>`;
+  for (let t = Math.ceil(t0 / HOUR) * HOUR; t <= t1; t += HOUR) { const q = +hm(t).slice(0, 2) % (every * 2) === 0; g += `<path d="M${x(t)} ${T}V${h - B}" stroke="#93b09a" stroke-width="${q ? 1.1 : .5}"/>`; if (q && x(t) > L + 8 && x(t) < w - 24) g += `<text x="${x(t)}" y="${h - 9}" text-anchor="middle">${hm(t)}</text>`; }
+  // Shade the gap wherever both lines exist
+  const both = A.filter(p => DEM.plan[p.t]), pt = (t, v) => `${x(mid(t)).toFixed(1)} ${y(v).toFixed(1)}`;
+  for (let i = 1; i < both.length; i++) if (both[i].t - both[i - 1].t === HALF) { const a = both[i - 1], b = both[i]; g += `<path d="M${pt(a.t, a.mw)}L${pt(b.t, b.mw)}L${pt(b.t, DEM.plan[b.t].mw)}L${pt(a.t, DEM.plan[a.t].mw)}z" fill="#d9822b" opacity=".26"/>`; }
+  const line = r => r.map((p, i) => (i && p.t - r[i - 1].t === HALF ? "L" : "M") + pt(p.t, p.mw)).join("");
+  g += `<path d="${line(P)}" fill="none" stroke="#1c1a16" stroke-width="2.2" stroke-dasharray="7 5"/><path d="${line(A)}" fill="none" stroke="#a3200f" stroke-width="3" stroke-linejoin="round"/>`;
+  const n = Date.now(); if (n > t0 && n < t1) g += `<path d="M${x(n)} ${T}V${h - B}" stroke="#1c1a16" stroke-width="1.4"/><text x="${x(n) + 6}" y="${T + 13}">Now</text>`;
+  const last = both.at(-1), p = DEM.pick != null && DEM.pick >= t0 && DEM.pick < t1 && (DEM.act[DEM.pick] || DEM.plan[DEM.pick]) ? DEM.pick : null;
+  if (A.length) g += `<circle cx="${x(mid(A.at(-1).t))}" cy="${y(A.at(-1).mw)}" r="4.5" fill="#a3200f"/>`;
+  if (p != null) { g += `<path d="M${x(mid(p))} ${T}V${h - B}" stroke="#a3200f" stroke-width="1" stroke-dasharray="2 3"/>`; for (const [o, c] of [[DEM.plan, "#1c1a16"], [DEM.act, "#a3200f"]]) if (o[p]) g += `<circle cx="${x(mid(p))}" cy="${y(o[p].mw)}" r="5" fill="${c}" stroke="#f4ecd6" stroke-width="1.5"/>`; }
+  const span = t => `${ymd(t) === ymd(n) ? "" : dm(t) + ", "}${hm(t)} to ${hm(t + HALF)}`, miss = q => q.mw - DEM.plan[q.t].mw, worst = both.slice().sort((a, b) => Math.abs(miss(b)) - Math.abs(miss(a)))[0];
+  el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Actual and forecast demand in gigawatts, ${dm(t0)} ${hm(t0)} to ${dm(t1)} ${hm(t1)}" style="font:600 13px var(--cond);fill:#1c1a16">${g}</svg>`;
+  say("demState", last ? `${span(last.t)}: ${offBy(miss(last))}.` : "No half hours to compare yet.");
+  $("demCap").textContent = p != null ? `${span(p)}: ${DEM.act[p] ? "used " + g1(DEM.act[p].mw) : "not measured yet"}, ${DEM.plan[p] ? "forecast " + g1(DEM.plan[p].mw) : "no forecast loaded"}.`
+    : `In gigawatts, and the scale doesn't start at zero. ${worst ? `Biggest gap here: ${offBy(miss(worst)).toLowerCase().replace("gw", "GW").replace("mw", "MW")}, ${span(worst.t)}. ` : ""}Touch the chart for exact figures.`;
+}
+
 const CABLES = ["France", "Belgium", "Netherlands", "Denmark", "Norway", "Ireland"];
 function flows(mix, solar) {
   let g = ""; const by = {};
@@ -662,7 +710,7 @@ function runChecks(s) {
 
   // 7. Demand against forecast
   const d = s.demand, miss = d ? d.actual - d.forecast : 0, big = Math.abs(miss) >= TRIP.demand;
-  add("demand", "Demand surprise", `Lights when demand is ${TRIP.demand / 1000}GW or more off the day-ahead forecast.`, ["demand", "Worked out from NESO's figures, through Elexon."], d ? { value: `${gw(miss)} ${miss >= 0 ? "over" : "under"}`, ...(big && { level: 2, since: d.t, head: `Demand is ${gw(miss)} ${miss >= 0 ? "above" : "below"} forecast`, say: "A gap this size means the control room is working with a plan that no longer fits.", ask: "What is driving the gap?", find: `Search both for "${iso(d.t)}". In the first, "initialDemandOutturn" is actual demand. In the second, "demand" is the forecast from the day before. If it appears twice, use the row with the later "publishTime".${gmt(d.t)}`, link: [raw("/demand/outturn", `settlementDateFrom=${ymd(d.t)}&settlementDateTo=${ymd(d.t)}`), raw("/datasets/NDF", `publishDateTimeFrom=${iso(d.t - 25 * HOUR)}&publishDateTimeTo=${iso(d.t - 22 * HOUR)}`)] }) } : none(null));
+  add("demand", "Demand surprise", `Lights when demand is ${TRIP.demand / 1000}GW or more off the day-ahead forecast. <a href="#demchart">See the chart</a>.`, ["demand", "Worked out from NESO's figures, through Elexon."], d ? { value: `${gw(miss)} ${miss >= 0 ? "over" : "under"}`, ...(big && { level: 2, since: d.t, head: `Demand is ${gw(miss)} ${miss >= 0 ? "above" : "below"} forecast`, say: "A gap this size means the control room is working with a plan that no longer fits.", ask: "What is driving the gap?", find: `Search both for "${iso(d.t)}". In the first, "initialDemandOutturn" is actual demand. In the second, "demand" is the forecast from the day before. If it appears twice, use the row with the later "publishTime".${gmt(d.t)}`, link: [raw("/demand/outturn", `settlementDateFrom=${ymd(d.t)}&settlementDateTo=${ymd(d.t)}`), raw("/datasets/NDF", `publishDateTimeFrom=${iso(d.t - 25 * HOUR)}&publishDateTimeTo=${iso(d.t - 22 * HOUR)}`)] }) } : none(null));
 
   // 8. Control room instructions drying up
   const q = s.sent, dry = q && !q.late && q.before >= 100 && q.now < q.before * TRIP.sentShare;
@@ -754,6 +802,7 @@ function paint(s) {
   board(s);
   if (s.mix) mixture(s.mix, flows(s.mix, s.solar), s.mixT, s.solar);
   book(s);
+  demand(s);
   plates(s);
   source(s);
 }
@@ -778,6 +827,7 @@ function plates(s) {
   put("s-freq", plateText(s, "freq", "Measured", "By NESO, through Elexon.", "Every 15 seconds."));
   put("s-map", plateText(s, "mix", "Measured", "By NESO, through Elexon. Grid Canary adds up the cables for each country, and takes exports from imports for the net figure.", "Every 5 minutes."));
   put("s-mix", plateText(s, "mix", "Measured", "All but solar: by NESO, through Elexon.", "Every 5 minutes.") + "<br>" + plateText(s, "solar", "Estimate", "Solar: by Sheffield Solar.", "Every half hour."));
+  put("s-dem", plateText(s, "plan", "Measured", "Both lines by NESO, through Elexon. Actual is NESO's first estimate.", "Every half hour."));
   put("s-log", plateText(s, "notices", "Published", "By NESO, through Elexon.", "As NESO posts them."));
 }
 
@@ -811,6 +861,16 @@ const jobs = {
     const f = (await get(`/datasets/NDF?publishDateTimeFrom=${iso(t - 25 * HOUR)}&publishDateTimeTo=${iso(t - 22 * HOUR)}&format=json`, "demand", 1)).filter(r => Date.parse(r.startTime) === t).sort((a, b) => a.publishTime < b.publishTime ? 1 : -1)[0];
     now.demand = f ? { t, actual: +last.initialDemandOutturn, forecast: +f.demand } : null; }]
 };
+// The demand chart. Forecasts never change once made, so only the missing half hours are fetched.
+async function loadDemand() {
+  const [a, b] = demView(), need = []; for (let t = a; t < b; t += HALF) if (!DEM.plan[t]) need.push(t);
+  const out = `/demand/outturn?settlementDateFrom=${ymd(a)}&settlementDateTo=${ymd(Math.min(b, Date.now()))}&format=json`, ndf = (p, q) => `/datasets/NDF?publishDateTimeFrom=${iso(p - 23 * HOUR)}&publishDateTimeTo=${iso(q - 22 * HOUR)}&format=json`;
+  const [act, plan] = await Promise.all([get(out), need.length ? get(ndf(need[0], need.at(-1))) : []]);
+  for (const r of act) if (r.initialDemandOutturn > 0) DEM.act[Date.parse(r.startTime)] = { mw: +r.initialDemandOutturn };
+  for (const r of plan) { const t = Date.parse(r.startTime), pub = Date.parse(r.publishTime); if (pub <= t - 22 * HOUR && pub >= t - 25 * HOUR && !(DEM.plan[t]?.pub >= pub)) DEM.plan[t] = { mw: +r.demand, pub }; }
+  now.raw.plan = [API + out, API + ndf(a, b - HALF)];
+}
+jobs.plan = [3e5, loadDemand];
 const reports = new Map();
 Object.assign(jobs, {
   // The last half hour of instructions (ending 10 minutes ago, as they post with a delay) against the hour before
@@ -919,7 +979,11 @@ $("bell").onclick = () => { sound = !sound; $("bellT").textContent = sound ? "So
 
 paint(now);
 for (const n in jobs) run(n);
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => $("tour").classList.contains("picking") ? placePick() : replaying ? (show(at), place()) : recorder(now), 150); });
+async function demMove(by) { DEM.back = by ? Math.max(0, DEM.back + by) : 0; DEM.pick = null; demand(now); try { await loadDemand(); } catch (e) { console.warn("plan", e.message); } if (!replaying) paint(now); }
+$("demBack").onclick = () => demMove(6 * HOUR); $("demFwd").onclick = () => demMove(-6 * HOUR); $("demNow").onclick = () => demMove(0);
+for (const ev of ["pointerdown", "pointermove"]) $("demRec").addEventListener(ev, e => { const b = $("demRec").firstElementChild?.getBoundingClientRect(); if (!b) return; const [t0] = demView(), t = Math.floor((t0 + (e.clientX - b.left - 46) / (b.width - 58) * SPAN) / HALF) * HALF; if (t !== DEM.pick) { DEM.pick = t; demand(now); } });
+$("demRec").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { DEM.pick = null; demand(now); } });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => $("tour").classList.contains("picking") ? placePick() : replaying ? (show(at), place()) : (recorder(now), demand(now)), 150); });
 </script>
 </body>
 </html>
