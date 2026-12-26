@@ -2,12 +2,12 @@
 // Your bill. A daily job in this repo (tools/bills.py) collects Ofgem's figures; bills.json here is a saved copy in case that can't be reached.
 const BILL = { d: null, i: 0, saved: false }, pounds2 = v => (v < 0 ? "−" : "") + "£" + Math.abs(v).toFixed(2), noon = s => Date.parse(s + "T12:00:00Z"), longDay = s => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(noon(s)), withYear = s => longDay(s) + " " + s.slice(0, 4);
 const LINES = [
-  ["power", "Buying the power", `What your supplier pays for the electricity itself. <a href="../market/">See today's price</a>`],
-  ["wires", "Pylons and local cables", `Building and looking after them. <a href="../map/">See the network</a>`],
+  ["power", "Buying the power", `What your supplier pays for the electricity itself. <a href="${HOME ? "#price" : "../market/"}">See today's price</a>`],
+  ["wires", "Pylons and local cables", `Building and looking after them. <a href="${HOME ? "#lines" : "../map/"}">See the network</a>`],
   ["supplier", "Running your supplier", "Bills, call centres, smart meters and industry fees."],
   ["policy", "Government schemes", "Support for older green power, and help for poorer homes."],
   ["ready", "Keeping plants on standby", "Paying power stations and others to be there when it's tight. It's called the Capacity Market."],
-  ["balancing", "Balancing the grid", `Paying plants to turn up and down, and other work to keep it steady. The wind farm payments you hear about are part of this. <a href="../market/#pay">Who's being paid now</a>`],
+  ["balancing", "Balancing the grid", `Paying plants to turn up and down, and other work to keep it steady. The wind farm payments you hear about are part of this. <a href="${HOME ? "" : "../market/"}#pay">Who's being paid now</a>`],
   ["debt", "Other people's unpaid bills", "And the cost of chasing them."],
   ["profit", "Your supplier's profit", "What the cap allows, before tax and interest. Real profits can be higher or lower."],
   ["other", "A margin for surprises", "Plus a small sum that evens out standing charges between ways of paying."],
@@ -43,7 +43,7 @@ window.extra = s => {
 };
 async function loadBill() {
   let d = null; try { d = await other("https://raw.githubusercontent.com/padtrk/GridWatch/bills/bills.json"); } catch (e) { console.warn("bills", e.message); }
-  if (!d?.periods?.length) { d = await other("bills.json"); BILL.saved = true; }
+  if (!d?.periods?.length) { d = await other(ROOT + "bill/bills.json"); BILL.saved = true; }
   BILL.d = d; const T = today0(), i = d.periods.findIndex(p => p.from <= T && p.to >= T); BILL.i = i < 0 ? d.periods.length - 1 : i; window.extra(now);
 }
 $("bPick").onclick = e => { const b = e.target.closest("button[data-n]"); if (b) { BILL.i = +b.dataset.n; bill(); } };

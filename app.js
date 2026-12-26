@@ -27,9 +27,6 @@ const PAGE = document.body.dataset.page, ROOT = document.body.dataset.root, HOME
 // The menu stays in view while the name above it scrolls off, so measure both
 { const mast = document.querySelector(".mast"), fit = () => { const lift = mast.querySelector(".brand")?.offsetHeight || 0, r = document.documentElement.style; r.setProperty("--lift", lift + "px"); r.setProperty("--tabs", mast.offsetHeight - lift + "px"); }; fit(); addEventListener("resize", fit); document.fonts?.ready.then(fit);
   const row = mast.querySelector(".tabs ul"), cur = row.querySelector("[aria-current]"); if (row.scrollWidth > row.clientWidth) row.scrollLeft = cur.offsetLeft + cur.offsetWidth - row.clientWidth / 2; }
-// Where each step's chapter lives, and links that take the chosen moment with them
-const PLACE = { demchart: "power", sources: "power", price: "market", pay: "market", seas: "cables", lines: "map", steady: "" };
-if (HOME && PLACE[location.hash.slice(1)]) location.replace(PLACE[location.hash.slice(1)] + "/" + location.hash); // links made before the page was split
 const fmt = o => { const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hourCycle: "h23", ...o }); return t => f.format(t); };
 const hm = fmt({ hour: "2-digit", minute: "2-digit" }), hms = fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit" }), dm = fmt({ day: "numeric", month: "short" });
 const ymd = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(t);
@@ -326,7 +323,7 @@ function findStory() {
   return tries.find(q => !q.dark && q.dp != null) || tries.find(q => q.dp != null) || tries[0] || null;
 }
 function story(s) {
-  $("story").hidden = s.mode === "replay"; $("clockbar").hidden = s.mode === "replay" || (HOME && !TV.held && !TV.back); if (s.mode === "replay") return;
+  $("story").hidden = s.mode === "replay"; $("clockbar").hidden = s.mode === "replay"; if (s.mode === "replay") return;
   for (const b of $("stPick").children) b.setAttribute("aria-pressed", +b.dataset.h === STORY.h);
   const [v0, v1] = view(), p = picked(); $("tvFwd").disabled = CHARTS || HOME ? !TV.back : p == null; $("tvNow").disabled = !TV.back && p == null; $("clockbar").classList.toggle("held", p != null);
   say("cbText", p != null ? `${CHARTS ? "All charts" : "Showing"}: ${halfOf(p)}` : TV.back ? `${dm(v0)}, ${hm(v0)} to ${ymd(v0) === ymd(v1) ? "" : dm(v1) + ", "}${hm(v1)}` : CHARTS ? "Live. Touch a chart to hold a moment" : PAY.last ? `Latest: ${halfOf(PAY.last)}` : "Loading the latest half hour");
@@ -340,7 +337,7 @@ function story(s) {
   const okPlan = miss == null ? null : Math.abs(miss) < 1000, okPrice = q.dp == null || Math.abs(q.rest) < 1000 || Math.abs(q.dp) < 10 ? null : q.rest > 0 === q.dp > 0, okSea = !nb.length || Math.abs(q.cb - avg) < 10 || Math.abs(q.net) < 500 ? null : inward === q.cb > avg;
   const Hz = s.freq.at(-1)?.hz, okHz = Hz == null ? null : Hz >= 49.8 && Hz <= 50.2, above = dear === nb.length ? `all ${nb.length}` : dear === 0 ? `none of the ${nb.length}` : `${dear} of the ${nb.length}`;
   say("stHead", `At ${hm(q.t1)}, against ${since}: Britain was using ${flat ? "about the same amount of power" : `${gw(q.use)} ${up ? "more" : "less"} power`}. ${flat ? "" : `The biggest ${up ? "extra" : "cut"} came from ${top.short}. `}${q.dp == null ? "" : `The price ${same ? "barely moved" : `${q.dp > 0 ? "rose" : "fell"} by ${quid(Math.abs(q.dp))}, to ${quid(q.cb)}`}.`}${q.dark ? " Solar is left out until its estimate arrives." : ""}`);
-  const card = (id, h, big, text, ok, note) => `<li${ok === false ? ' class="odd"' : ""}><a href="${PLACE[id] ? link(PLACE[id], "#" + id) : "#" + id}"><h3>${h}</h3><b>${big}</b><p>${text}</p>${ok == null ? "" : `<p class="fit">${ok ? "✓" : "!"} ${note}</p>`}</a></li>`;
+  const card = (id, h, big, text, ok, note) => `<li${ok === false ? ' class="odd"' : ""}><a href="#${id}"><h3>${h}</h3><b>${big}</b><p>${text}</p>${ok == null ? "" : `<p class="fit">${ok ? "✓" : "!"} ${note}</p>`}</a></li>`;
   put("chain", [
     card("demchart", "1. Need", gw(q.b.use), flat ? `About the same as ${since}` : `${gw(q.use)} ${up ? "more" : "less"} than ${since}`, okPlan, okPlan ? "Close to forecast" : `${offBy(miss || 0)}`),
     card("sources", "2. Sources", signed(top.v), `${top.short[0].toUpperCase() + top.short.slice(1)}: the biggest ${flat ? "change" : up ? "extra" : "cut"}`),
@@ -772,7 +769,7 @@ function paint(s) {
   if (f != null) {
     $("fstate").textContent = `${f.toFixed(2)}Hz: ` + (f < 49.5 || f > 50.5 ? "outside the legal limits" : f < 49.8 ? "low, so demand is beating supply" : f > 50.2 ? "high, so supply is beating demand" : "in the normal range"); }
   // One part failing must never blank the rest
-  for (const part of HOME ? [recorder, board, s => s.mix && flows(s.mix), book, chapters, plates, source] : [demand, chapters, plates, source, flagbar, s => window.extra?.(s)]) try { part(s); } catch (e) { console.error("paint", e); }
+  for (const part of HOME ? [recorder, board, s => s.mix && flows(s.mix), book, demand, chapters, plates, source, s => window.extra?.(s)] : [demand, chapters, plates, source, flagbar, s => window.extra?.(s)]) try { part(s); } catch (e) { console.error("paint", e); }
 }
 // Away from the control room, only the quick checks run. If one of them trips, say so at the top of the page.
 const QUICK = { freq: "freq", emergency: "notices", notices: "notices", spare: "spare", stop: "mix", demand: "demand" };

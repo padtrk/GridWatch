@@ -7,7 +7,7 @@
 <title>Grid Canary: is Britain's power grid under strain? Live</title>
 <meta name="description" content="Live view of Britain's electricity grid: early warning signs of trouble, and how demand, power sources, prices and cables fit together.">
 <meta name="theme-color" content="#23272b">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body data-page="" data-root="">
 <h1 class="vh">Grid Canary: early signs of trouble on Britain's electricity grid</h1>
@@ -28,19 +28,113 @@
     <ul class="flags" id="flags"></ul>
   </section>
 
-  <div class="journey" id="journey">
-  <div class="clockbar" id="clockbar"><p id="cbText" aria-live="off"></p><div><button class="ghost" id="tvBack" type="button">Earlier</button><button class="ghost" id="tvFwd" type="button">Later</button><button class="ghost" id="tvNow" type="button">Now</button></div></div>
-
   <section class="slab story" id="story" aria-labelledby="st">
     <h2 id="st">The grid right now, in seven steps</h2>
     <p class="state" id="stHead"></p>
     <div class="scroll" id="stPick" role="group" aria-label="Compare with"><button class="ghost" type="button" data-h="3" aria-pressed="true">Against 3 hours earlier</button><button class="ghost" type="button" data-h="6" aria-pressed="false">6 hours earlier</button><button class="ghost" type="button" data-h="24" aria-pressed="false">Same time yesterday</button></div>
     <ol class="chain" id="chain"></ol>
-    <p class="lede">Each step leads to the next. Touch one to go deeper. A tick means things are behaving as they usually do. An exclamation mark means they aren't, which is worth asking about. The page works this out by fixed rules, not AI, and it can't prove what caused what.</p>
+    <p class="lede">Each step leads to the next, and each has its own chapter further down. Touch one to jump to it, or use the menu to see one part on its own. A tick means things are behaving as they usually do. An exclamation mark means they aren't, which is worth asking about. The page works this out by fixed rules, not AI, and it can't prove what caused what.</p>
   </section>
 
+  <div class="journey" id="journey">
+  <div class="clockbar" id="clockbar"><p id="cbText" aria-live="off"></p><div><button class="ghost" id="tvBack" type="button">Earlier</button><button class="ghost" id="tvFwd" type="button">Later</button><button class="ghost" id="tvNow" type="button">Now</button></div></div>
+
+  <!-- chapters -->
+  <section class="slab dem" id="demchart" aria-labelledby="dq">
+    <h2 id="dq"><span class="no">1</span>How much power does Britain need?</h2>
+    <p class="state" id="demState"></p>
+    <p class="lgd"><span class="a"><i></i>Demand on the main grid</span><span class="p"><i></i>NESO's forecast from the day before</span></p>
+    <figure><div class="paper" id="demRec"></div><figcaption id="demCap" aria-live="off"></figcaption></figure>
+    <p class="lede">Demand here is what the main grid has to supply. Rooftop solar and small local generators lower it, so a gap can be down to the weather, not just what people are switching on.</p>
+    <div class="from" id="s-dem"></div>
+    <p class="hand" id="hand1"></p>
+  </section>
+
+  <section class="slab mix" id="sources" aria-labelledby="x">
+    <h2 id="x"><span class="no">2</span>Where is it coming from?</h2>
+    <p class="state" id="mixCap"></p>
+    <div class="duo"><div><ul class="bars" id="bars"></ul><p class="lede" id="mixOut"></p></div><div id="sums"></div></div>
+    <figure id="srcFig"><div class="paper" id="srcRec"></div><figcaption id="srcCap" aria-live="off"></figcaption></figure>
+    <div class="from" id="s-mix"></div>
+    <p class="hand" id="hand2"></p>
+  </section>
+
+  <section class="slab pri" id="price" aria-labelledby="pq">
+    <h2 id="pq"><span class="no">3</span>What does that do to the price?</h2>
+    <p class="netbig"><b id="priNum"></b><span id="priWay"></span></p>
+    <p class="lede" id="priUnit"></p>
+    <p class="fitline" id="priFit"></p>
+    <figure><div class="paper" id="priRec"></div><figcaption id="priCap" aria-live="off"></figcaption></figure>
+    <div class="scroll" id="nbPick" role="group" aria-label="Compare Britain's price with"></div>
+    <details id="cmpBox"><summary>Cheapest against dearest: what else was different</summary><div id="priCmp"></div></details>
+    <details><summary>Why the price goes up and down</summary>
+      <ul>
+        <li><strong>Everyone gets roughly the same price.</strong> In any half hour, the price is set by the most expensive power still needed. So there's no separate live price for wind, gas or nuclear.</li>
+        <li><strong>Gas often sets it, but not always.</strong> <a href="https://www.ucl.ac.uk/news/2026/dec/gas-sets-uk-electricity-prices-far-less-often-previously-thought">UCL research from December 2026</a> puts it at about half the time. Other recent estimates are nearer 60%. Cables, biomass and hydro often set it too. This feed doesn't say which one did.</li>
+        <li><strong>Wind and sun usually push it down.</strong> They cost little to run, so when there's plenty, fewer expensive plants are needed.</li>
+        <li><strong>Cables usually carry power towards the higher price.</strong> Britain tends to buy in when power is dearer here than next door, and sell when it's cheaper.</li>
+        <li><strong>It isn't your bill.</strong> This is the price of last-minute trades. Most power is bought well ahead, and many wind farms have a fixed price. Bills also cover the network, policy costs and tax.</li>
+      </ul>
+    </details>
+    <div class="from" id="s-pri"></div>
+    <p class="hand" id="hand3"></p>
+  </section>
+
+  <section class="slab cabl" id="seas" aria-labelledby="m">
+    <h2 id="m"><span class="no">4</span>Which way does power cross the sea?</h2>
+    <p class="netbig"><b id="netNum"></b><span id="netWay"></span></p>
+    <p class="lede" id="net"></p>
+    <p class="fitline" id="seaFit"></p>
+    <ul class="cabs" id="cabs"></ul>
+    <p class="axis">Left of the line is power going out. Right is power coming in.</p>
+    <p class="lede" id="seaNote"></p>
+    <div class="from" id="s-map"></div>
+    <p class="hand" id="hand4"></p>
+  </section>
+
+  <section class="slab lin" id="lines" aria-labelledby="ln">
+    <h2 id="ln"><span class="no">5</span>Can power get to where it's needed?</h2>
+    <p class="state" id="linHead"></p>
+    <p class="fitline" id="linFit"></p>
+    <div class="scroll" id="mapLayers" role="group" aria-label="Show on the map"><button class="ghost" type="button" data-l="pay" aria-pressed="true">Paid to turn up or down</button><button class="ghost" type="button" data-l="wires" aria-pressed="true">Pylon routes</button><button class="ghost" type="button" data-l="sea" aria-pressed="true">Cables abroad</button><button class="ghost" type="button" data-l="idle" aria-pressed="false">Big plants not running</button></div>
+    <div class="duo mapduo">
+      <figure><div class="mapbox"><div class="paper" id="gbMap"></div><div id="mapCard" role="dialog" aria-label="What you touched" hidden></div></div><figcaption id="mapCap">Touch any icon, cable or area to see what it is.</figcaption></figure>
+      <div><div id="linSides"></div><ul class="mkey" id="mapKey"></ul></div>
+    </div>
+    <details><summary>How to read the map</summary><ul>
+      <li><strong>The icons</strong> group nearby plants of the same kind. Bigger means more power. Only plants making power are drawn, and groups under 60MW are left out. Solar isn't drawn, because Grid Canary hasn't found live figures for where it's made.</li>
+      <li><strong>The money tickets</strong> show what NESO paid in that half hour, added up for nearby plants. Orange pointing down is being paid to make less. Green pointing up is being paid to make more. Amounts under £3,000 are left out, and only the 12 biggest are shown.</li>
+      <li><strong>Big plants not running</strong> are the hollow icons. They still file plans with NESO, but were making almost nothing. Closed stations, such as the old nuclear plants at Dungeness, Hinkley Point B and Hunterston, aren't on the map.</li>
+      <li><strong>Pylon routes</strong> are the main high-voltage lines, drawn straight from substation to substation. The thicker ones carry 400,000 volts.</li>
+      <li><strong>Cables abroad</strong> start where they really come ashore. The arrow shows which way power is going.</li>
+      <li><strong>The three highways</strong> are the main routes between Scotland and England: one up each side of the country, and a cable under the sea. They're coloured by how full the border is as a whole, because the flow on each one isn't published.</li>
+      <li><strong>Demand by area is an estimate.</strong> It shares out Britain's live total by each area's usual slice of the winter peak. Live demand by area isn't published in a form that adds up.</li>
+      <li><strong>The limit changes.</strong> It's lower when lines are out for work. There are tighter spots inside Scotland and elsewhere too, which this map doesn't show yet.</li>
+    </ul></details>
+    <div class="from" id="s-lin"></div>
+    <p class="hand" id="handM"></p>
+  </section>
+
+  <section class="slab pay" id="pay" aria-labelledby="py">
+    <h2 id="py"><span class="no">6</span>What does the control room have to fix?</h2>
+    <p class="lede">After the market has done its deals, NESO pays some plants to make more and others to make less, so the grid balances and the wires aren't overloaded. This is about cost, not whether the grid can cope.</p>
+    <p class="state" id="payHead"></p>
+    <div class="pays" id="payList"></div>
+    <p class="lede" id="payDay"></p>
+    <details><summary>How to read this</summary><ul>
+      <li><strong>Paid to turn down:</strong> usually wind farms, often because the wires can't carry their power to where it's needed. Many lose subsidy when they stop, so they ask to be paid.</li>
+      <li><strong>Paid to turn up:</strong> usually gas. It can be replacing power that was turned down elsewhere, or covering a shortfall.</li>
+      <li><strong>Some pay NESO instead.</strong> A gas plant told to turn down saves fuel, so it often hands money back. Those are left out of the "paid to turn down" total and shown on their own.</li>
+      <li><strong>The feed doesn't give reasons,</strong> so ask NESO before saying why a plant was used. These are Elexon's first figures and can change. NESO's deals outside this system aren't included.</li>
+    </ul></details>
+    <div class="from" id="s-pay"></div>
+    <p class="hand" id="hand5"></p>
+  </section>
+
+  <!-- /chapters -->
+
   <section class="slab freq" id="steady" aria-labelledby="f">
-    <h2 id="f">Is the grid in balance?</h2>
+    <h2 id="f"><span class="no">7</span>Does it all balance?</h2>
     <p class="state" id="fstate"></p>
     <p class="lede">Frequency is the grid's speedometer. It should sit at 50. Too low means demand is beating supply. Too high means the reverse. Automatic power cuts start at 48.8. This one is always live.</p>
     <figure><div class="paper" id="rec"></div><figcaption id="recCap"></figcaption></figure>
@@ -63,6 +157,62 @@
     <div class="from" id="s-log"></div>
   </section>
 
+  <div class="journey" id="billpart">
+  <!-- bill -->
+  <section class="slab" id="money" aria-labelledby="mo">
+    <h2 id="mo">Your money, bit by bit</h2>
+    <p class="flagbar on" id="bOld" hidden></p>
+    <div class="scroll" id="bPick" role="group" aria-label="Which prices"></div>
+    <p class="netbig"><b id="bTot"></b><span>a month for electricity</span></p>
+    <p class="lede" id="bUse"></p>
+    <ul class="bars money" id="bParts"></ul>
+    <p class="lede" id="bNote"></p>
+    <div class="from" id="s-bill"></div>
+  </section>
+
+  <section class="slab" id="today" aria-labelledby="td">
+    <h2 id="td">Why a wild day doesn't show up on your bill</h2>
+    <p class="state" id="bNow"></p>
+    <p class="lede">Suppliers buy most of a home's power months ahead, so one bad afternoon barely touches it. If prices stay high for weeks, though, it feeds into Ofgem's next price cap. Some tariffs, such as trackers, do follow the daily price.</p>
+    <p class="lede">The two figures aren't quite like for like. Suppliers buy extra to cover power lost in the wires, and homes use more at dear times of day.</p>
+    <div class="from" id="s-now"></div>
+  </section>
+
+  <section class="slab" id="who" aria-labelledby="wh">
+    <h2 id="wh">Follow the money: who's who</h2>
+    <p class="lede">You only ever pay one company. It passes most of the money on.</p>
+    <div class="flowmap">
+      <div class="fcard you"><h3>You</h3><p>pay <b data-m="total"></b> a month</p></div>
+      <div class="fcard sup"><h3>Your supplier</h3><p>is left with <b data-m="supplier,debt,profit,other,vat"></b> for its own costs, fees and profit</p><p class="dim">Sends the bill, buys the power and answers the phone. It doesn't own your wires, so switching never changes who fixes a power cut.</p></div>
+      <div class="fcard"><h3>Power stations, wind and solar farms</h3><p>get <b data-m="power,ready"></b></p><p class="dim">They make the power, or stand ready to. The cables from abroad sell in here too.</p><a href="#sources">What's running now</a></div>
+      <div class="fcard"><h3>Network companies</h3><p>get <b data-m="wires"></b></p><p class="dim">They own the pylons and the cables in your street. Each area has just one, so Ofgem limits what they can charge.</p><a href="#lines">See the network</a></div>
+      <div class="fcard"><h3>NESO, the control room</h3><p>spends <b data-m="balancing"></b></p><p class="dim">Publicly owned. It pays plants to turn up or down so the grid balances and the lines don't overload.</p><a href="#pay">Who it's paying now</a></div>
+      <div class="fcard"><h3>Government schemes</h3><p>get <b data-m="policy"></b></p><p class="dim">Support promised to older wind, solar and other green power, and help for poorer homes.</p></div>
+    </div>
+    <p class="lede">And watching over them all: <strong>Ofgem</strong>, the regulator. It sets the price cap and the rules. <strong>Elexon</strong> keeps the score, working out who made, used and owes what.</p>
+  </section>
+
+  <section class="slab" id="names" aria-labelledby="nm">
+    <h2 id="nm">The big names, and what they really do</h2>
+    <h3 class="sub">Who supplies Britain's homes</h3>
+    <ul class="bars" id="bShare"></ul>
+    <p class="lede" id="bShareN"></p>
+    <h3 class="sub">Some do more than one job</h3>
+    <ul class="names">
+      <li><b>EDF</b> sells to homes. It also runs all Britain's working nuclear stations, and owns 80% of them.</li>
+      <li><b>British Gas</b> sells to homes. Its owner, Centrica, has the other 20% of those nuclear stations.</li>
+      <li><b>ScottishPower</b> is in all three camps. It sells to homes and owns wind farms, and its sister company owns wires in southern Scotland, Merseyside and north Wales. All belong to Spain's Iberdrola.</li>
+      <li><b>E.ON</b> sells to homes. It bought OVO in October 2026, though the OVO name carries on for now.</li>
+      <li><b>SSE</b> no longer sells to homes. It passed those customers to OVO in 2020. It still makes power and owns wires, including the pylons in northern Scotland.</li>
+      <li><b>National Grid</b> owns the pylons in England and Wales, and local wires in the Midlands, south Wales and the South West. It sells nothing to homes, and it hasn't run the control room since October 2024. That's NESO now.</li>
+    </ul>
+    <p class="lede">The bars update by themselves. This list was checked by hand in December 2026.</p>
+    <div class="from" id="s-share"></div>
+  </section>
+  <!-- /bill -->
+  <a class="next" href="how/" data-go="how"><b>New to all this? Start with a kettle</b></a>
+  </div>
+
 </main>
 
 <footer>
@@ -80,6 +230,7 @@
   <p><strong>Who's who.</strong> NESO, the National Energy System Operator, runs the grid. Elexon publishes NESO's data, and outage reports from power companies. Sheffield Solar is a University of Sheffield project that estimates solar output.</p>
   <p>Grid Canary is unofficial. NESO and Elexon have not checked it.</p>
   <p>Contains BMRS data © Elexon Limited copyright and database right. Prices abroad: Bundesnetzagentur | SMARD.de. Solar from <a href="https://www.solar.sheffield.ac.uk/pvlive">Sheffield Solar PV_Live</a>. Map: regions, substations and demand shares from NESO open data, and plant positions, through <a href="https://github.com/andrewlyden/PyPSA-GB">PyPSA-GB</a>. Lines are simplified and date from 2020. Supported by National Energy SO Open Data. Station names from the <a href="https://github.com/OSUKED/Power-Station-Dictionary">Power Station Dictionary</a>. Coastlines from Natural Earth.</p>
+  <p>Bill and supplier figures from <a href="https://www.ofgem.gov.uk/">Ofgem</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
 </footer>
 
 <div id="tour" hidden><div class="spot" id="spot"></div>
@@ -95,6 +246,7 @@
   </div>
 </div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
+<script src="bill/bill.js?v=4"></script>
 </body>
 </html>
