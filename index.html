@@ -7,7 +7,7 @@
 <title>Grid Canary: is Britain's power grid under strain? Live</title>
 <meta name="description" content="Live view of Britain's electricity grid: early warning signs of trouble, and how demand, power sources, prices and cables fit together.">
 <meta name="theme-color" content="#23272b">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body data-page="" data-root="">
 <h1 class="vh">Grid Canary: early signs of trouble on Britain's electricity grid</h1>
@@ -85,7 +85,7 @@
     <p class="netbig"><b id="netNum"></b><span id="netWay"></span></p>
     <p class="lede" id="net"></p>
     <p class="fitline" id="seaFit"></p>
-    <p class="axis">Left of the line is power coming in. Right is power going out.</p>
+    <p class="axis">Left of the line, in blue, is power <b class="in">coming in</b>. Right, in orange, is power <b class="out">going out</b>.</p>
     <ul class="cabs" id="cabs"></ul>
     <p class="lede" id="seaNote"></p>
     <div class="from" id="s-map"></div>
@@ -106,7 +106,7 @@
       <li><strong>The money tickets</strong> show what NESO paid in that half hour, added up for nearby plants. Orange pointing down is being paid to make less. Green pointing up is being paid to make more. Amounts under £3,000 are left out, and only the 12 biggest are shown.</li>
       <li><strong>Big plants not running</strong> are the hollow icons. They still file plans with NESO, but were making almost nothing. Closed stations, such as the old nuclear plants at Dungeness, Hinkley Point B and Hunterston, aren't on the map.</li>
       <li><strong>Pylon routes</strong> are the main high-voltage lines, drawn straight from substation to substation. The thicker ones carry 400,000 volts.</li>
-      <li><strong>Cables abroad</strong> start where they really come ashore. The arrow shows which way power is going.</li>
+      <li><strong>Cables abroad</strong> start where they really come ashore. The arrow shows which way power is going. Blue is coming in, orange is going out.</li>
       <li><strong>The three highways</strong> are the main routes between Scotland and England: one up each side of the country, and a cable under the sea. They're coloured by how full the border is as a whole, because the flow on each one isn't published.</li>
       <li><strong>Demand by area is an estimate.</strong> It shares out Britain's live total by each area's usual slice of the winter peak. Live demand by area isn't published in a form that adds up.</li>
       <li><strong>The limit changes.</strong> It's lower when lines are out for work. There are tighter spots inside Scotland and elsewhere too, which this map doesn't show yet.</li>
@@ -246,7 +246,7 @@
   </div>
 </div>
 
-<script src="app.js?v=5"></script>
-<script src="bill/bill.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="bill/bill.js?v=6"></script>
 </body>
 </html>
