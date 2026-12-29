@@ -28,7 +28,7 @@ function read(type, raw, t) {
   if (/discontinue|emergency return to service/i.test(text)) return n("recall", "note", "Network equipment called back early", "Something was switched off, and NESO wants it back on fast. It doesn't say where or why.");
   if (T.includes("IT SYSTEMS")) return !/\bun-?planned\b/i.test(text) && /\bplanned\b|completed|cancelled/i.test(text) ? null : n("it", "note", "Computer problem at NESO", "This doesn't look like planned work.");
   const body = text.replace(/^.*?Nature of Notification:?\s*/i, "").replace(/^From ?:.*?(Control Centre|System Operator)\s*/i, "").trim() || text;
-  if (/portal|website|web ?page|\bAPI\b/i.test(body)) return n("web", "web", "A data page isn't working", "Some figures are hard to view online. It's about a website, not the power supply.");
+  if (/portal|website|web ?page|\bAPI\b/i.test(body)) return n("web", "web", "NESO notice about a website", "NESO said a website or data page had a problem. That's not Grid Canary, and not the power supply.");
   return n("other", "note", "Unfamiliar notice", `Grid Canary doesn't recognise this one. It starts: ${body.slice(0, 150)}${body.length > 150 ? "…" : ""}`);
 }
 // A margin notice is over once its hours pass, or when a later message cancels those hours
